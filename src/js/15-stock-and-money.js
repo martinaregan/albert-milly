@@ -35,7 +35,9 @@
               sumRow("How much?", x.amount ? "€" + x.amount + (x.desc ? " · " + x.desc : "") : "", "cgo", 2) +
               '<label class="l">Date</label><input type="date" data-cs="d" value="' +
               esc(x.d) +
-              '"><label class="l">Insurance paid back (€, optional)</label><input data-cs="reimb" inputmode="decimal" value="' +
+              '"><label class="l">What was on the receipt (optional)</label><textarea rows="4" data-cs="itemsTxt" placeholder="One thing per line, price at the end&#10;z/d wet food, 48 cans 111.99&#10;Discount -16.80">' +
+              esc(x.itemsTxt || "") +
+              '</textarea><label class="l">Insurance paid back (€, optional)</label><input data-cs="reimb" inputmode="decimal" value="' +
               esc(x.reimb || "") +
               '"><label class="l">Notes (optional)</label><input data-cs="n" value="' +
               esc(x.n || "") +
@@ -528,79 +530,6 @@
     }
   }
 
-  function upcomingCosts(who) {
-    var t = today(),
-      end = addDays(t, 30),
-      it = [];
-    ["albert", "milly"].forEach(function (k) {
-      if (who !== "both" && who !== k) return;
-      S.cats[k].foods.forEach(function (f) {
-        if (!f.main || !f.price) return;
-        var ob = orderBy(k, f);
-        if (!ob) return;
-        var d = ob.by;
-        if (d <= end)
-          it.push({
-            d: d,
-            ic: f.kind === "dry" ? "🥣" : "🥫",
-            tx: f.name.split(" (")[0],
-            sub: S.cats[k].name + " · order by" + (f.buy ? " · " + f.buy : ""),
-            eur: +f.price
-          });
-      });
-    });
-    (S.extraStock || []).forEach(function (x) {
-      if (!x.price || (who !== "both" && x.cat && x.cat !== "both" && x.cat !== who)) return;
-      var r = extraRem(x);
-      if (r != null && r <= 0)
-        it.push({ d: t, ic: "🧺", tx: x.name, sub: "Both" + (x.buy ? " · " + x.buy : ""), eur: +x.price });
-    });
-    allCosts().forEach(function (x) {
-      if (x.planned && x.d >= t && x.d <= end && (who === "both" || x.who === who || x.who === "both"))
-        it.push({ d: x.d, ic: CI[x.cat] || "🧾", tx: x.desc || x.cat, sub: "planned", eur: x.amount });
-    });
-    if (!it.length) return "";
-    it.sort(function (a, b) {
-      return a.d < b.d ? -1 : 1;
-    });
-    var tot = it.reduce(function (m, x) {
-      return m + x.eur;
-    }, 0);
-    return (
-      '<div class="card"><div class="row between u-nowrap"><h2 class="u-m0">Coming up · 30 days</h2><b class="u-fs18">~' +
-      eur(tot) +
-      "</b></div>" +
-      it
-        .map(function (x) {
-          var n = daysBetween(t, x.d);
-          return (
-            '<div class="agr"><span class="agd' +
-            (n <= 0 ? " late" : n <= 3 ? " now" : "") +
-            '">' +
-            (n <= 0
-              ? "<b>Now</b>"
-              : n === 1
-                ? "<b>Tmrw</b>"
-                : "<b>" +
-                  parse(x.d).getDate() +
-                  "</b>" +
-                  parse(x.d).toLocaleDateString(LOC(), { month: "short" })) +
-            '</span><span class="agi">' +
-            x.ic +
-            '</span><span class="agt">' +
-            esc(x.tx) +
-            "<small>" +
-            esc(x.sub) +
-            "</small></span><b>~" +
-            eur(x.eur) +
-            "</b></div>"
-          );
-        })
-        .join("") +
-      '<div class="note u-mt6">Food shows on the date to order by (3 days before it runs out, or before a cat hotel stay), at the usual price.</div></div>'
-    );
-  }
-
   function moneyPeriods(who, share) {
     var t = today(),
       per = ui.fper || "year",
@@ -654,69 +583,131 @@
     );
   }
 
+  // Receipt lines: "items" on a cost, as [{ t: "what", a: amount or null }]. Typed one per line, price at the end.
+  function parseItems(txt) {
+    return String(txt || "")
+      .split("\n")
+      .map(function (l) {
+        l = l.replace(/\u2212/g, "-").trim();
+        if (!l) return null;
+        var m = l.match(/^(.*?)\s*(-?)(?:€\s*)?(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur)?$/i);
+        if (!m || !m[1].replace(/[\s:\-–€]+$/, "")) return { t: l, a: null };
+        return {
+          t: m[1].replace(/[\s:\-–€]+$/, ""),
+          a: (m[2] ? -1 : 1) * parseFloat(m[3].replace(",", "."))
+        };
+      })
+      .filter(Boolean);
+  }
+
+  function itemsText(items) {
+    return (items || [])
+      .map(function (i) {
+        return i.t + (i.a == null ? "" : " " + i.a.toFixed(2));
+      })
+      .join("\n");
+  }
+
+  function itemsSum(items) {
+    return (items || []).reduce(function (m, i) {
+      return m + (i.a || 0);
+    }, 0);
+  }
+
+  function rRow(label, val, cls) {
+    return (
+      '<div class="ri' + (cls ? " " + cls : "") + '"><span>' + label + "</span><i></i><b>" + val + "</b></div>"
+    );
+  }
+
+  // One purchase on the receipt: a line you can open to see what was on it.
+  function receiptLine(x) {
+    var its = x.items || [],
+      who = x.who === "both" ? "Both" : S.cats[x.who].name,
+      sum = itemsSum(its),
+      body =
+        its
+          .map(function (i) {
+            return rRow(esc(i.t), i.a == null ? "" : eur(i.a), i.a < 0 ? "rneg" : "");
+          })
+          .join("") +
+        (its.length && Math.abs(sum - x.amount) > 0.005
+          ? '<div class="small rwarn">Items add up to ' + eur(sum) + ", not " + eur(x.amount) + "</div>"
+          : "") +
+        (!its.length
+          ? '<div class="small mute u-m2-0-8">No breakdown yet. Tap Edit to add what was on the receipt.</div>'
+          : "") +
+        (x.reimb ? rRow("Insurance back", "−" + eur(x.reimb), "rok") : "") +
+        '<div class="small mute u-mt6">' +
+        (CI[x.cat] || "🧾") +
+        " " +
+        esc(x.cat || "Other") +
+        " · " +
+        who +
+        (x.claim
+          ? ' · <span class="clm ' +
+            x.claim +
+            '">' +
+            { claimed: "Claim waiting", paid: "Claim paid", rejected: "Claim rejected" }[x.claim] +
+            "</span>"
+          : "") +
+        (x.rep === "monthly" ? " · 🔁 monthly" : "") +
+        "</div>" +
+        (x.n ? '<div class="small mute u-mt4">' + esc(x.n) + "</div>" : "") +
+        '<div class="row u-jc-flex-end"><button class="x" data-a="cedit" data-v="' +
+        x.id +
+        '">Edit</button><button class="x" data-a="cdel" data-v="' +
+        x.id +
+        '">✕</button></div>';
+    return (
+      '<details class="rl" data-open="rl-' +
+      esc(x.id) +
+      '"' +
+      isOpen("rl-" + x.id, false) +
+      '><summary><span class="rd">' +
+      short(x.d) +
+      '</span><span class="rt">' +
+      esc(x.desc || x.cat) +
+      "<small>" +
+      who +
+      (its.length ? " · " + its.length + " item" + (its.length > 1 ? "s" : "") : "") +
+      "</small></span><b>" +
+      eur(x.amount) +
+      '</b></summary><div class="rb">' +
+      body +
+      "</div></details>"
+    );
+  }
+
   function vMoney() {
     var m = ui.fmonth || today().slice(0, 7),
       first = parse(m + "-01"),
-      who = ui.fwho || "both";
-    var AC = allCosts(),
-      inM = AC.filter(function (x) {
-        return x.d.slice(0, 7) === m && (who === "both" || x.who === who || x.who === "both");
-      }),
-      yr = AC.filter(function (x) {
-        return (
-          x.d.slice(0, 4) === m.slice(0, 4) &&
-          !x.planned &&
-          (who === "both" || x.who === who || x.who === "both")
-        );
-      });
-    function share(x) {
-      return who === "both" || x.who !== "both" ? 1 : 0.5;
-    }
-    var spent = 0,
-      back = 0,
-      plan = 0,
-      byc = {};
-    inM.forEach(function (x) {
-      var a = x.amount * share(x);
-      if (x.planned) {
-        plan += a;
-        return;
-      }
-      spent += a;
-      back += (x.reimb || 0) * share(x);
-      byc[x.cat] = (byc[x.cat] || 0) + a;
+      mon = first.toLocaleDateString(LOC(), { month: "long" });
+    var inM = allCosts().filter(function (x) {
+      return x.d.slice(0, 7) === m;
     });
-    var ys = 0,
-      yb = 0;
-    yr.forEach(function (x) {
-      ys += x.amount * share(x);
-      yb += (x.reimb || 0) * share(x);
+    function share() {
+      return 1;
+    }
+    var paid = inM
+        .filter(function (x) {
+          return !x.planned;
+        })
+        .sort(function (a, b) {
+          return a.d < b.d ? 1 : a.d > b.d ? -1 : 0;
+        }),
+      notYet = inM.filter(function (x) {
+        return x.planned;
+      }),
+      spent = 0,
+      back = 0,
+      byc = {};
+    paid.forEach(function (x) {
+      spent += x.amount;
+      back += x.reimb || 0;
+      byc[x.cat] = (byc[x.cat] || 0) + x.amount;
     });
     var h =
-      '<div class="seg">' +
-      [
-        ["both", "Both"],
-        ["albert", S.cats.albert.name],
-        ["milly", S.cats.milly.name]
-      ]
-        .map(function (o) {
-          return (
-            '<button class="' +
-            (who === o[0] ? "on" : "") +
-            '" data-a="fwho" data-v="' +
-            o[0] +
-            '">' +
-            (o[0] === "both"
-              ? '<span class="faces">' + spot("albert") + spot("milly") + "</span>"
-              : spot(o[0])) +
-            "<span>" +
-            o[1] +
-            "</span></button>"
-          );
-        })
-        .join("") +
-      "</div>";
-    h +=
       '<div class="hero money"><div class="row between"><button class="rnd u-bg-rgba-255-255-255-_2 u-c-fff" data-a="fmon" data-v="-1">‹</button><div class="u-ta-center"><div class="sub">' +
       first.toLocaleDateString(LOC(), { month: "long", year: "numeric" }) +
       '</div><div class="wt u-mt4">' +
@@ -728,11 +719,7 @@
       eur(spent) +
       "</span><span>Insurance back " +
       eur(back) +
-      "</span></div>" +
-      (plan
-        ? '<div class="ends u-mt4"><span>Coming up: ' + eur(plan) + "</span></div>"
-        : "") +
-      "</div>";
+      "</span></div></div>";
     var wait = allCosts().filter(function (x) {
       return x.claim === "claimed";
     });
@@ -750,7 +737,6 @@
           .join(", ") +
         "</div></div>";
     h += '<button class="b p w u-mb12 u-p14" data-a="cnew">+ Add a cost</button>';
-    h += upcomingCosts(who);
     if (Object.keys(byc).length) {
       var mx = Math.max.apply(
         0,
@@ -767,7 +753,7 @@
           .map(function (k) {
             return (
               '<div class="hbar"><span>' +
-              CI[k] +
+              (CI[k] || "🧾") +
               " " +
               k +
               '</span><div class="bar"><div style="width:' +
@@ -781,77 +767,37 @@
         "</div>";
     }
     h +=
-      '<details class="card list mlist" data-open="mlist"' +
-      isOpen("mlist", false) +
-      "><summary><span><b>" +
-      first.toLocaleDateString(LOC(), { month: "long" }) +
+      '<details class="card list mlist rcpt" data-open="rcpt"' +
+      isOpen("rcpt", true) +
+      "><summary><span><b>🧾 " +
+      mon +
       '</b><span class="mute small"> · ' +
-      inM.length +
+      paid.length +
       " cost" +
-      (inM.length !== 1 ? "s" : "") +
+      (paid.length !== 1 ? "s" : "") +
       "</span></span><b>" +
       eur(spent) +
       "</b></summary>" +
-      (inM.length
-        ? inM
-            .slice()
-            .sort(function (a, b) {
-              return a.d < b.d ? 1 : -1;
-            })
-            .map(function (x) {
-              return (
-                '<div class="it"><div class="row between u-nowrap"><div class="row u-nowrap u-gap10"><span class="ic u-w38 u-h38 u-r12 u-bg-var---bg u-d-grid u-place-items-center u-fs17 u-flex-none">' +
-                (CI[x.cat] || "🧾") +
-                "</span><div><b>" +
-                esc(x.desc || x.cat) +
-                '</b><div class="small mute">' +
-                short(x.d) +
-                " · " +
-                (x.who === "both" ? "Both" : S.cats[x.who].name) +
-                " · " +
-                x.cat +
-                (x.claim
-                  ? ' · <span class="clm ' +
-                    x.claim +
-                    '">' +
-                    { claimed: "Claim waiting", paid: "Claim paid", rejected: "Claim rejected" }[x.claim] +
-                    "</span>"
-                  : "") +
-                (x.rep === "monthly" ? " · 🔁 monthly" : "") +
-                (x.planned ? " · <b>planned</b>" : "") +
-                '</div></div></div><div class="u-ta-right"><b>' +
-                eur(x.amount) +
-                "</b>" +
-                (x.reimb
-                  ? '<div class="small u-c-var---ok">−' + eur(x.reimb) + " back</div>"
-                  : "") +
-                '</div></div><div class="row u-jc-flex-end"><button class="x" data-a="cedit" data-v="' +
-                x.id +
-                '">Edit</button><button class="x" data-a="cdel" data-v="' +
-                x.id +
-                '">✕</button></div></div>'
-              );
-            })
-            .join("")
+      (paid.length
+        ? paid.map(receiptLine).join("") +
+          '<div class="rtot">' +
+          rRow("Spent", eur(spent)) +
+          (back ? rRow("Insurance back", "−" + eur(back), "rok") : "") +
+          rRow("You paid", eur(spent - back), "rbig") +
+          "</div>"
         : emptyState(
             "",
             "Nothing spent this month",
             "Nice.",
             '<button class="b s p" data-a="cnew">Add a cost</button>'
           )) +
+      (notYet.length
+        ? '<div class="rplan"><div class="small mute">Not paid yet, so not in the total</div>' +
+          notYet.map(receiptLine).join("") +
+          "</div>"
+        : "") +
       "</details>";
-    h += moneyPeriods(who, share);
-    if (0)
-      h +=
-        '<div class="card"><h2>' +
-        m.slice(0, 4) +
-        ' so far</h2><div class="grid3"><div class="stat"><span class="mute">Spent</span><b>' +
-        eur(ys) +
-        '</b></div><div class="stat"><span class="mute">Back</span><b>' +
-        eur(yb) +
-        '</b></div><div class="stat"><span class="mute">You paid</span><b>' +
-        eur(ys - yb) +
-        "</b></div></div></div>";
+    h += moneyPeriods("both", share);
     return h;
   }
 
@@ -893,6 +839,9 @@
       '<label class="l">What for</label><input data-cs="desc" value="' +
       esc(x.desc) +
       '" placeholder="e.g. 3 kg z/d, zooplus">' +
+      '<label class="l">What was on the receipt (optional)</label><textarea rows="4" data-cs="itemsTxt" placeholder="One thing per line, price at the end&#10;z/d wet food, 48 cans 111.99&#10;Discount -16.80">' +
+      esc(x.itemsTxt || "") +
+      '</textarea>' +
       '<label class="l">Category</label>' +
       chips(
         CC.map(function (c) {

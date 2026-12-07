@@ -1,5 +1,9 @@
 {
 "t": {
+"What was on the receipt (optional)": "Wat er op de bon stond (optioneel)",
+"No breakdown yet. Tap Edit to add what was on the receipt.": "Nog niets gespecificeerd. Tik op Bewerken om toe te voegen wat er op de bon stond.",
+"Not paid yet, so not in the total": "Nog niet betaald, dus niet in het totaal",
+"Insurance back": "Terug van verzekering",
 "+ Add a cost": "+ Kosten toevoegen",
 "+ Add a food": "+ Voer toevoegen",
 "+ Booking": "+ Boeking",
@@ -652,6 +656,18 @@
 "Edit a note: tap a note you wrote to change the text, the time or who it's for": "Notitie bewerken: tik op een notitie die je schreef om de tekst, de tijd of de ontvanger te wijzigen"
 },
 "p": [
+[
+"Items add up to (.+), not (.+)",
+"Samen \\1, niet \\2"
+],
+[
+"(.+) · (\\d+) items",
+"\\1 · \\2 artikelen"
+],
+[
+"(.+) · 1 item",
+"\\1 · 1 artikel"
+],
 [
 "Reminder moved to (.+)",
 "Herinnering verplaatst naar \\1"

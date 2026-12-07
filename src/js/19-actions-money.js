@@ -25,11 +25,6 @@ ACT["fper"] = function (e, t, a, v, c) {
   render();
 };
 
-ACT["fwho"] = function (e, t, a, v, c) {
-  ui.fwho = v;
-  render();
-};
-
 ACT["fmon"] = function (e, t, a, v, c) {
   var fp = parse((ui.fmonth || today().slice(0, 7)) + "-01");
   fp.setMonth(fp.getMonth() + +v);
@@ -45,7 +40,7 @@ ACT["cnew"] = function (e, t, a, v, c) {
     d: today(),
     desc: "",
     cat: "",
-    who: ui.fwho && ui.fwho !== "both" ? ui.fwho : "both",
+    who: "both",
     reimb: "",
     n: "",
     planned: false
@@ -63,6 +58,7 @@ ACT["cedit"] = function (e, t, a, v, c) {
       })[0]
     )
   );
+  ui.cs.itemsTxt = itemsText(ui.cs.items);
   ui.modal = costSheet;
   render();
 };
@@ -79,7 +75,10 @@ ACT["ccx"] = function (e, t, a, v, c) {
 
 ACT["csave"] = function (e, t, a, v, c) {
   var cx = ui.cs,
-    am = parseFloat(String(cx.amount).replace(",", "."));
+    am = parseFloat(String(cx.amount).replace(",", ".")),
+    its = parseItems(cx.itemsTxt);
+  // No total typed but the receipt lines have prices: the total is what they add up to.
+  if (isNaN(am) && its.length && itemsSum(its)) am = Math.round(itemsSum(its) * 100) / 100;
   if (isNaN(am)) {
     var ai = document.querySelector("[data-cs=amount]");
     if (ai) ai.style.borderColor = "var(--bad)";
@@ -102,7 +101,8 @@ ACT["csave"] = function (e, t, a, v, c) {
     planned: cx.rep === "monthly" ? false : !!cx.planned,
     claim: cx.claim || undefined,
     rep: cx.rep === "monthly" ? "monthly" : undefined,
-    until: cx.rep === "monthly" ? cx.until : undefined
+    until: cx.rep === "monthly" ? cx.until : undefined,
+    items: its.length ? its : undefined
   });
   ui.cs = null;
   ui.modal = null;

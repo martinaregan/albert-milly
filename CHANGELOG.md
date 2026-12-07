@@ -2,6 +2,12 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 7 December 2026 (version 59)
+
+- **Costs**: one view for both cats (no more Both / Albert / Milly switch). The month's costs are a receipt: tap a cost to fold it open and see what was on it, with insurance back and the totals at the bottom.
+- **What was on the receipt**: when you add or edit a cost, list the items one per line with the price at the end (e.g. `Discount -16.80`). If the items don't add up to the total, the receipt says so.
+- **Coming up** estimates are gone from Costs. Costs marked "not paid yet" sit at the bottom of the receipt, outside the total.
+
 ## 17 November 2026 (version 57)
 
 - **Notes**: swipe a note left to delete it, with Undo, like meals and poo entries.

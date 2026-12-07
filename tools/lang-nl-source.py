@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 T = {
+"What was on the receipt (optional)":"Wat er op de bon stond (optioneel)","No breakdown yet. Tap Edit to add what was on the receipt.":"Nog niets gespecificeerd. Tik op Bewerken om toe te voegen wat er op de bon stond.","Not paid yet, so not in the total":"Nog niet betaald, dus niet in het totaal","Insurance back":"Terug van verzekering",
 "+ Add a cost":"+ Kosten toevoegen","+ Add a food":"+ Voer toevoegen","+ Booking":"+ Boeking","+ New food":"+ Nieuw voer","+ New":"+ Nieuw",". Then tap":". Tik dan op","/min":"/min","A blank day":"Een lege dag",
 "A starting point from the standard vet formula, not veterinary advice. Check it with your vet, especially for prescription diets.":"Een startpunt volgens de standaardformule van dierenartsen, geen veterinair advies. Overleg met je dierenarts, zeker bij dieetvoer.",
 "About":"Over","About the same":"Ongeveer hetzelfde","Access key":"Toegangssleutel","Add":"Toevoegen","Add a photo (optional)":"Foto toevoegen (optioneel)","Add a to-do":"Taak toevoegen","Add a weigh-in":"Weging toevoegen","Add a weigh-in for both":"Weging voor allebei","Add confirmation":"Bevestiging toevoegen","Add dates to my calendar":"Datums in mijn agenda zetten","Add file":"Bestand toevoegen","Add photo or video":"Foto of video toevoegen",
@@ -87,6 +88,9 @@ T = {
 "Edit a note: tap a note you wrote to change the text, the time or who it's for":"Notitie bewerken: tik op een notitie die je schreef om de tekst, de tijd of de ontvanger te wijzigen",
 }
 P = [
+[r"Items add up to (.+), not (.+)", r"Samen \1, niet \2"],
+[r"(.+) · (\d+) items", r"\1 · \2 artikelen"],
+[r"(.+) · 1 item", r"\1 · 1 artikel"],
 [r"Reminder moved to (.+)", r"Herinnering verplaatst naar \1"],
 [r"usual (\d.*)", r"normaal \1"],
 [r"In (.+) · Out (.+)", r"Brengen \1 · Ophalen \2"],
