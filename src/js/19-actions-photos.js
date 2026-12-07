@@ -75,7 +75,7 @@ ACT["vclose"] = function (e, t, a, v, c) {
 };
 
 ACT["pick"] = function (e, t, a, v, c) {
-  upTarget = { kind: t.dataset.k, ref: t.dataset.v };
+  upTarget = { kind: t.dataset.k, ref: t.dataset.v, cat: ui.cat };
   var fi = document.getElementById("fileIn");
   fi.accept = t.dataset.acc || "image/*";
   fi.multiple = !t.dataset.cap;

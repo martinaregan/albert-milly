@@ -1,6 +1,7 @@
 /* 17c-help: First-time intro, "What's new" after an update, the emergency vet panel, and report a problem. */
   // Newest first. Add a line here with every release that changes something people will notice.
   var NEWS = [
+    ["62", "Food & play shows both cats together: no more switching between Albert and Milly", "Today so far has a column for each cat, and the meals are one list in time order"],
     ["61", "Friendship is now a card on Health: log a fight or a calm moment and see the log", "Nails: log a nail cut on Health, next one due in 2 weeks", "Food & play: the rows say Dry food and Wet food with the amounts; the daily checklist and play logging are gone"],
     ["60", "Stock counts the usual food as eaten every day, even if you didn't log it, except while they're at the cat hotel", "Stock has a simple Need to buy list instead of Buy soon and order-by dates"],
     ["59", "Costs: one view for both cats, and a receipt for each month. Tap a cost to see what was on it", "Add what was on the receipt when you add or edit a cost, one thing per line with the price at the end", "No more Coming up estimates on Costs"],

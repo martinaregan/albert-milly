@@ -1,5 +1,8 @@
 {
 "t": {
+"That day": "Die dag",
+"Treats": "Snoepjes",
+"Fill it in if you remember: tap Dry or Wet below. Every day helps the averages.": "Vul het in als je het nog weet: tik hieronder op Droog of Nat. Elke dag helpt voor de gemiddelden.",
 "Worming, flea & nails": "Ontworming, vlo en nagels",
 "✂️ Nails": "✂️ Nagels",
 "Cut on": "Geknipt op",
@@ -663,6 +666,14 @@
 "Edit a note: tap a note you wrote to change the text, the time or who it's for": "Notitie bewerken: tik op een notitie die je schreef om de tekst, de tijd of de ontvanger te wijzigen"
 },
 "p": [
+[
+"Nothing logged on (.+)",
+"Niets ingevuld op \\1"
+],
+[
+"Meals \\((\\d+)\\)",
+"Maaltijden (\\1)"
+],
 [
 "Nail cut (due for|for) (.+)",
 "Nagels knippen \\1 \\2"

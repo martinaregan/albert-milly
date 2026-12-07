@@ -47,7 +47,7 @@
         ? '<div class="demo-bar"><span>Demo with made-up data. Nothing you change is saved.</span><button class="b s" data-a="demoexit">Exit</button></div>'
         : "");
     if (
-      ["fights", "calendar", "info", "todo", "stock", "money", "hows", "weight", "health"].indexOf(ui.tab) < 0
+      ["today", "fights", "calendar", "info", "todo", "stock", "money", "hows", "weight", "health"].indexOf(ui.tab) < 0
     )
       h +=
         '<div class="switch">' +

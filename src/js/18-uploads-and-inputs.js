@@ -109,7 +109,8 @@
       )
         .then(function (list) {
           if (tg.kind === "day") {
-            day().photos = day().photos.concat(list);
+            var dp = day(S.cats[tg.cat] || null);
+            dp.photos = dp.photos.concat(list);
             change();
           } else if (tg.kind === "vet") {
             ui.v.att = ui.v.att.concat(list);
@@ -228,6 +229,8 @@
       change();
       return;
     }
+    var fc0 = t.closest && t.closest("[data-forcat]");
+    if (S && fc0 && S.cats[fc0.dataset.forcat]) ui.cat = fc0.dataset.forcat;
     if (t.dataset.amt) {
       var n0 = parseFloat(String(t.value).replace(",", "."));
       if (isNaN(n0) || n0 < 0) n0 = 0;

@@ -229,12 +229,12 @@
   }
 
   function vToday() {
-    var c = cat(),
-      d = day(c),
-      r = stats(c),
-      st = status(r, c),
-      t = dayTotals(c, d),
-      fd = feed(c);
+    // Food & play shows both cats together: one card each for the plan, today's totals, meals, notes.
+    var CS = ["albert", "milly"].map(function (k) {
+      var c = S.cats[k],
+        d = day(c);
+      return { k: k, c: c, d: d, t: dayTotals(c, d), fd: feed(c) };
+    });
     // Today: the headline, then only what needs you now. Everything else about the week folds away.
     var isT = ui.day === today();
     var h =
@@ -260,104 +260,156 @@
       '</b><button class="b" data-a="day" data-v="1" ' +
       (ui.day >= today() ? 'disabled style="opacity:.3"' : "") +
       ">›</button></div>";
-    var meals = d.meals || [],
-      RXL = { all: ["😋", "Ate it all"], some: ["😐", "Some"], no: ["🙅", "Refused"] };
-    function tile(lbl, val, max, txt, k) {
+    var RXL = { all: ["😋", "Ate it all"], some: ["😐", "Some"], no: ["🙅", "Refused"] };
+    function cell(o, kind, val, max, txt) {
       return (
-        "<" +
-        (k ? 'button data-a="mopen" data-v="' + k + '"' : "div") +
-        ' class="tile' +
-        (k ? " tap" : "") +
-        '"><span class="mute small">' +
-        lbl +
-        (k ? ' <span class="tplus">＋</span>' : "") +
-        "</span><b>" +
+        '<button class="tile tap" data-a="mopen" data-v="' +
+        kind +
+        '" data-cat="' +
+        o.k +
+        '" aria-label="Add ' +
+        kind +
+        " food for " +
+        esc(o.c.name) +
+        '"><span class="tgv"><b>' +
         txt +
-        "</b>" +
+        '</b><span class="tplus">＋</span></span>' +
         bar(val, max) +
-        "</" +
-        (k ? "button" : "div") +
-        ">"
+        "</button>"
       );
     }
+    function row(lbl, fn) {
+      return '<span class="tgl">' + lbl + "</span>" + CS.map(fn).join("");
+    }
     if (ui.day !== today()) {
-      var dx0 = peek(c, ui.day),
-        lx0 = (S.litter || []).some(function (x) {
-          return x.d === ui.day && x.who === c.name;
-        }),
-        has0 =
-          dx0 &&
-          (Object.keys(dx0.f || {}).some(function (q) {
-            return dx0.f[q];
+      var has0 = CS.some(function (o) {
+        var dx0 = peek(o.c, ui.day);
+        return (
+          (S.litter || []).some(function (x) {
+            return x.d === ui.day && x.who === o.c.name;
           }) ||
-            Object.keys(dx0.play || {}).some(function (q) {
-              return dx0.play[q];
+          (dx0 &&
+            (Object.keys(dx0.f || {}).some(function (q) {
+              return dx0.f[q];
             }) ||
-            dx0.note ||
-            (dx0.photos || []).length);
-      if (!has0 && !lx0)
+              Object.keys(dx0.play || {}).some(function (q) {
+                return dx0.play[q];
+              }) ||
+              (dx0.meals || []).length ||
+              dx0.treats ||
+              dx0.note ||
+              (dx0.photos || []).length))
+        );
+      });
+      if (!has0)
         h +=
           '<div class="card">' +
           emptyState(
             bowlArt(),
-            "Nothing logged for " +
-              esc(c.name) +
-              " on " +
-              parse(ui.day).toLocaleDateString(LOC(), { weekday: "long" }),
-            "Fill it in if you remember. Every day helps the averages.",
-            '<div class="row u-gap8 u-jc-center"><button class="b s p" data-a="mopen" data-v="dry">Add breakfast</button><button class="b s" data-a="mopen" data-v="wet">Add dinner</button></div>'
+            "Nothing logged on " + parse(ui.day).toLocaleDateString(LOC(), { weekday: "long" }),
+            "Fill it in if you remember: tap Dry or Wet below. Every day helps the averages."
           ) +
           "</div>";
     }
-    if (c.plan)
+    var plans = CS.filter(function (o) {
+      return o.c.plan;
+    });
+    if (plans.length)
       h +=
-        '<details class="card" data-open="fplan-' +
-        ui.cat +
-        '"' +
-        isOpen("fplan-" + ui.cat, false) +
+        '<details class="card" data-open="fplan"' +
+        isOpen("fplan", false) +
         '><summary><h2 class="u-d-inline">🍽️ Feeding plan</h2></summary>' +
-        profText(c.plan) +
+        plans
+          .map(function (o) {
+            return (
+              (plans.length > 1 ? '<div class="tcat">' + spot(o.k) + "<b>" + esc(o.c.name) + "</b></div>" : "") +
+              profText(o.c.plan)
+            );
+          })
+          .join("") +
         "</details>";
+    // Meals from both cats in one list, in time order.
+    var meals = [];
+    CS.forEach(function (o) {
+      (o.d.meals || []).forEach(function (m) {
+        meals.push({ o: o, m: m });
+      });
+    });
+    meals.sort(function (x, y) {
+      var a1 = x.m.t || "",
+        b1 = y.m.t || "";
+      return a1 < b1 ? -1 : a1 > b1 ? 1 : 0;
+    });
     h +=
-      '<div class="card"><h2>Today so far</h2><div class="tiles">' +
-      tile(
-        "Dry",
-        t.dry,
-        c.dryAllowance,
-        fmt(t.dry) + (c.dryAllowance ? "<small>/" + c.dryAllowance + " g</small>" : " g"),
-        "dry"
-      ) +
-      tile("Wet", t.wet, c.wetAllowance, fmt(t.wet) + "<small>/" + c.wetAllowance + "</small>", "wet") +
-      tile(
-        "kcal",
-        t.kcal,
-        fd.hi,
-        Math.round(t.kcal) + "<small>/" + Math.round(fd.lo) + "-" + Math.round(fd.hi) + "</small>"
-      ) +
+      '<div class="card"><h2>' +
+      (ui.day === today() ? "Today so far" : "That day") +
+      '</h2><div class="tgrid"><span></span>' +
+      CS.map(function (o) {
+        return '<span class="tgh">' + spot(o.k) + "<b>" + esc(o.c.name) + "</b></span>";
+      }).join("") +
+      row("Dry", function (o) {
+        return cell(
+          o,
+          "dry",
+          o.t.dry,
+          o.c.dryAllowance,
+          fmt(o.t.dry) + (o.c.dryAllowance ? "<small>/" + o.c.dryAllowance + " g</small>" : "<small> g</small>")
+        );
+      }) +
+      row("Wet", function (o) {
+        return cell(o, "wet", o.t.wet, o.c.wetAllowance, fmt(o.t.wet) + "<small>/" + o.c.wetAllowance + "</small>");
+      }) +
+      row("kcal", function (o) {
+        return (
+          '<div class="tile"><b>' +
+          Math.round(o.t.kcal) +
+          "<small>/" +
+          Math.round(o.fd.lo) +
+          "-" +
+          Math.round(o.fd.hi) +
+          "</small></b>" +
+          bar(o.t.kcal, o.fd.hi) +
+          "</div>"
+        );
+      }) +
+      row("Treats", function (o) {
+        return (
+          '<div class="tile trt"><b>' +
+          (o.d.treats || 0) +
+          '</b><button class="b s" data-a="treat" data-v="1" data-cat="' +
+          o.k +
+          '" aria-label="One more treat for ' +
+          esc(o.c.name) +
+          '">+1</button></div>'
+        );
+      }) +
       "</div>" +
-      '<div class="row between u-mt10"><span class="small">Treats: <b>' +
-      (d.treats || 0) +
-      '</b></span><button class="b s" data-a="treat" data-v="1">+1 treat</button></div>' +
       (meals.length
         ? '<details data-open="tmeals"' +
           isOpen("tmeals", false) +
-          ' style="margin-top:8px"><summary class="small mute">Meals today (' +
+          ' style="margin-top:8px"><summary class="small mute">Meals (' +
           meals.length +
           ")</summary>" +
           meals
-            .map(function (m) {
-              var f = c.foods.filter(function (x) {
-                  return x.id === m.f;
+            .map(function (x) {
+              var m = x.m,
+                o = x.o,
+                f = o.c.foods.filter(function (y) {
+                  return y.id === m.f;
                 })[0],
                 dry = f && f.kind === "dry";
               return (
                 '<div class="row between swr" data-del="mdel" data-id="' +
                 m.id +
+                '" data-forcat="' +
+                o.k +
                 '" style="flex-wrap:nowrap;gap:8px;padding:8px 0;border-top:1px solid var(--line)"><span>' +
                 (RXL[m.rx] || ["", ""])[0] +
                 " <b>" +
+                esc(o.c.name) +
+                "</b> · " +
                 esc(f ? f.name : "(removed food)") +
-                '</b><br><span class="small mute">' +
+                '<br><span class="small mute">' +
                 (m.t ? m.t + " · " : "") +
                 fmt(m.a) +
                 (dry ? " g" : " ×") +
@@ -367,6 +419,8 @@
                 ((m.add || []).length ? " · + " + esc(m.add.join(", ")) : "") +
                 '</span></span><button class="x" data-a="mdel" data-v="' +
                 m.id +
+                '" data-cat="' +
+                o.k +
                 '">✕</button></div>'
               );
             })
@@ -376,38 +430,66 @@
       '<details data-open="tadj"' +
       isOpen("tadj", false) +
       ' style="margin-top:6px"><summary class="small mute">Adjust totals by hand</summary>' +
-      c.foods
-        .map(function (f) {
-          var a = d.f[f.id] || 0,
-            dry = f.kind === "dry";
-          return (
-            '<div class="row between u-mt6"><span class="small">' +
-            esc(f.name) +
-            '</span><span class="row"><input class="amt" inputmode="decimal" data-amt="food" data-k="' +
-            f.id +
-            '" value="' +
-            fmt(a) +
-            '"><span class="mute small">' +
-            (dry ? "g" : "×") +
-            "</span></span></div>"
-          );
-        })
-        .join("") +
-      '<div class="row between u-mt6"><span class="small">Treats / extras</span><input class="amt" inputmode="decimal" data-amt="treat" value="' +
-      (d.treats || 0) +
-      '"></div></details></div>';
-    var hasN = !!(d.note || d.photos.length);
+      CS.map(function (o) {
+        return (
+          '<div data-forcat="' +
+          o.k +
+          '"><div class="tcat">' +
+          spot(o.k) +
+          "<b>" +
+          esc(o.c.name) +
+          "</b></div>" +
+          o.c.foods
+            .map(function (f) {
+              var a = o.d.f[f.id] || 0,
+                dry = f.kind === "dry";
+              return (
+                '<div class="row between u-mt6"><span class="small">' +
+                esc(f.name) +
+                '</span><span class="row"><input class="amt" inputmode="decimal" data-amt="food" data-k="' +
+                f.id +
+                '" value="' +
+                fmt(a) +
+                '"><span class="mute small">' +
+                (dry ? "g" : "×") +
+                "</span></span></div>"
+              );
+            })
+            .join("") +
+          '<div class="row between u-mt6"><span class="small">Treats / extras</span><input class="amt" inputmode="decimal" data-amt="treat" value="' +
+          (o.d.treats || 0) +
+          '"></div></div>'
+        );
+      }).join("") +
+      "</details></div>";
+    var nN = CS.reduce(function (n, o) {
+      return n + o.d.photos.length + (o.d.note ? 1 : 0);
+    }, 0);
     h +=
       '<details class="nf" data-open="tnote"' +
       isOpen("tnote", false) +
       "><summary><span>📝 Note &amp; photos" +
-      (hasN ? ' <span class="nfc">' + (d.photos.length + (d.note ? 1 : 0)) + "</span>" : "") +
-      '</span></summary><div class="card u-m0"><textarea rows="2" class="u-mt10" data-a="note" placeholder="Begging, ate slowly, sitter visit…">' +
-      esc(d.note) +
-      "</textarea>" +
-      (d.photos.length ? thumbs(d.photos, "day") : "") +
-      '<div class="u-mt10">' +
-      upBtn("day", "", "📷 Take or add photo", "image/*") +
-      "</div></div></details>";
+      (nN ? ' <span class="nfc">' + nN + "</span>" : "") +
+      '</span></summary><div class="card u-m0">' +
+      CS.map(function (o) {
+        return (
+          '<div data-forcat="' +
+          o.k +
+          '"><div class="tcat">' +
+          spot(o.k) +
+          "<b>" +
+          esc(o.c.name) +
+          '</b></div><textarea rows="2" data-a="note" aria-label="Note for ' +
+          esc(o.c.name) +
+          '" placeholder="Begging, ate slowly, sitter visit…">' +
+          esc(o.d.note) +
+          "</textarea>" +
+          (o.d.photos.length ? thumbs(o.d.photos, "day") : "") +
+          '<div class="u-mt6">' +
+          upBtn("day", "", "📷 Take or add photo", "image/*") +
+          "</div></div>"
+        );
+      }).join("") +
+      "</div></details>";
     return h;
   }

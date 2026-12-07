@@ -100,6 +100,7 @@
             b = document.createElement("button");
           b.dataset.a = r.dataset.del;
           b.dataset.v = r.dataset.id;
+          if (r.dataset.forcat) b.dataset.cat = r.dataset.forcat;
           b.style.display = "none";
           document.body.appendChild(b);
           b.click();

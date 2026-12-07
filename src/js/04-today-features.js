@@ -231,7 +231,7 @@
             var past = d < t;
             return (
               '<button class="wsc' +
-              (d === ui.day && k === ui.cat ? " sel" : "") +
+              (d === ui.day ? " sel" : "") +
               '" data-a="openday" data-k="' +
               k +
               '" data-v="' +

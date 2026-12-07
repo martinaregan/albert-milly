@@ -2,6 +2,13 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 7 December 2026 (version 62)
+
+- **Food & play is one view for both cats**: the Albert / Milly switch is gone from the top. Today so far has a column for each cat (dry, wet, kcal, treats); tap a cat's Dry or Wet to log for that cat.
+- **Meals** for both cats are one list in time order, with each cat's name on the meal. Swipe or ✕ still deletes.
+- **Feeding plan**, **Adjust totals by hand** and **Note & photos** each hold both cats in one fold, with the cat's name above its part.
+- The week strip under "This week · who did what" marks the chosen day for both cats.
+
 ## 7 December 2026 (version 61)
 
 - **Friendship on Health**: one card with how this week compares, Log a fight, Log a calm moment and the fight log. The Friendship tab is out of the bar at the bottom. Turning Friendship off in Settings › This phone still hides it everywhere.

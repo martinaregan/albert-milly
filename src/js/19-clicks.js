@@ -5,7 +5,8 @@ document.addEventListener("click", function (e) {
   if (t.classList.contains("modal") && e.target.closest("[data-stop]")) return;
   var a = t.dataset.a,
     v = t.dataset.v;
-  if (S && t.dataset.cat && S.cats[t.dataset.cat]) ui.cat = t.dataset.cat;
+  var fc = t.dataset.cat || ((t.closest("[data-forcat]") || { dataset: {} }).dataset.forcat || "");
+  if (S && fc && S.cats[fc]) ui.cat = fc;
   var c = S ? cat() : null;
   if (a === "view" || a === "pick") e.preventDefault();
   var fn = ACT[a];

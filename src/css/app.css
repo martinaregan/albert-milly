@@ -4746,3 +4746,61 @@ details.more > .note {
   margin: 10px 0 0;
   padding: 10px 12px;
 }
+
+/* Food & play: both cats side by side in one card. */
+.tgrid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.tgl {
+  align-self: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.tgh,
+.tcat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 800;
+}
+.tgh b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tcat {
+  margin: 12px 0 4px;
+}
+.tgh .spot,
+.tcat .spot {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.tgrid .tile {
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  border: 0;
+}
+.tgv {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+}
+.tgrid .trt {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.tgrid .trt .b {
+  padding: 4px 12px;
+  min-height: 0;
+}

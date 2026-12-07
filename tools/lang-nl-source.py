@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 T = {
+"That day":"Die dag","Treats":"Snoepjes","Fill it in if you remember: tap Dry or Wet below. Every day helps the averages.":"Vul het in als je het nog weet: tik hieronder op Droog of Nat. Elke dag helpt voor de gemiddelden.",
 "Worming, flea & nails":"Ontworming, vlo en nagels","✂️ Nails":"✂️ Nagels","Cut on":"Geknipt op","Dry food":"Droogvoer","❤ Friendship":"❤ Vrienden","No fights in the last 7 days":"Geen ruzies in de laatste 7 dagen",
 "Need to buy":"Nog kopen","✓ Got it":"✓ Gekocht",
 "What was on the receipt (optional)":"Wat er op de bon stond (optioneel)","No breakdown yet. Tap Edit to add what was on the receipt.":"Nog niets gespecificeerd. Tik op Bewerken om toe te voegen wat er op de bon stond.","Not paid yet, so not in the total":"Nog niet betaald, dus niet in het totaal","Insurance back":"Terug van verzekering",
@@ -90,6 +91,8 @@ T = {
 "Edit a note: tap a note you wrote to change the text, the time or who it's for":"Notitie bewerken: tik op een notitie die je schreef om de tekst, de tijd of de ontvanger te wijzigen",
 }
 P = [
+[r"Nothing logged on (.+)", r"Niets ingevuld op \1"],
+[r"Meals \((\d+)\)", r"Maaltijden (\1)"],
 [r"Nail cut (due for|for) (.+)", r"Nagels knippen \1 \2"],
 [r"Dry: lasts to ~(.+) · Wet: lasts to ~(.+)", r"Droog: tot ~\1 · Nat: tot ~\2"],
 [r"Dry: lasts to ~(.+)", r"Droog: tot ~\1"],
