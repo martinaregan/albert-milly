@@ -321,7 +321,24 @@
           '">Log ' +
           (m.length > 1 ? "both" : esc(S.cats[m[0]].name)) +
           "</button>";
-      return '<div class="hlrow"><span>' + lab + '</span><span class="hlr">' + right + "</span></div>";
+      // What this meal is, e.g. "13 g + 30 g dry" or "1 can + 1 pouch", so it's clear what Log both logs.
+      var what = ks
+        .map(function (k) {
+          var u = usualMeal(k, kind);
+          if (!u) return "";
+          var nm = u.f.name.toLowerCase(),
+            unit = kind === "dry" ? " g" : / can|tin/.test(nm) ? (u.a === 1 ? " can" : " cans") : u.a === 1 ? " pouch" : " pouches";
+          return u.a + unit;
+        })
+        .filter(Boolean);
+      return (
+        '<div class="hlrow"><span>' +
+        lab +
+        (what.length ? '<small class="hlwhat">' + what.join(" + ") + (kind === "dry" ? " dry" : "") + "</small>" : "") +
+        '</span><span class="hlr">' +
+        right +
+        "</span></div>"
+      );
     }
     var plan = String(S.cats.albert.plan || ""),
       dt = (plan.match(/Evening[^\n]*?(\d{1,2}[:.]\d{2})/) || [])[1] || "19:30";
@@ -425,11 +442,11 @@
       });
     if (!act)
       ks.forEach(function (k) {
-        ["Worming", "Flea"].forEach(function (ty) {
+        ["Worming", "Flea", "Nails"].forEach(function (ty) {
           var du = treatDue(S.cats[k], ty);
           if (!act && du && du.days <= 3)
             act = [
-              ty +
+              (ty === "Nails" ? "Nail cut" : ty) +
                 " due for " +
                 S.cats[k].name +
                 (du.days < 0 ? " (overdue)" : du.days === 0 ? " today" : " " + short(du.next)),
@@ -450,8 +467,8 @@
       '</div><div class="hlt">' +
       title +
       "</div>" +
-      row("Breakfast", "dry") +
-      row("Dinner", "wet", dDone || hr >= 16 ? null : dt) +
+      row("Dry food", "dry") +
+      row("Wet food", "wet", dDone || hr >= 16 ? null : dt) +
       (hr >= 21 || hr < 4
         ? '<div class="hlrow"><span>Bedtime play + snack</span><span class="hlr">' +
           ((S.bed || {})[nightOf()]
@@ -459,7 +476,7 @@
             : '<button class="hlbtn" data-a="bedok">Done</button>') +
           "</span></div>"
         : "") +
-      (tabOn("weight") ? '<div class="hlrow"><span>Weigh-in</span><span class="hlr">' + wr + "</span></div>" : "") +
+      (tabOn("weight") ? '<div class="hlrow"><span>Next weigh-in</span><span class="hlr">' + wr + "</span></div>" : "") +
       (act && tabOn(act[1])
         ? '<button class="hlact" data-a="tab" data-v="' +
           act[1] +

@@ -124,7 +124,7 @@
         ]
       ]
         .filter(function (t) {
-          return tabOn(t[0]);
+          return tabOn(t[0]) && t[0] !== "fights";
         })
         .map(function (t) {
           return (

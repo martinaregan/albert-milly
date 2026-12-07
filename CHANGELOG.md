@@ -2,6 +2,12 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 7 December 2026 (version 61)
+
+- **Friendship on Health**: one card with how this week compares, Log a fight, Log a calm moment and the fight log. The Friendship tab is out of the bar at the bottom. Turning Friendship off in Settings › This phone still hides it everywhere.
+- **Nails**: a third column next to Worming and Flea. Tap it to log a nail cut; the next one is due in 2 weeks (change the date if you like). It shows on Today when it's due.
+- **Food & play**: the top card's rows are now Dry food and Wet food, each with what it logs (e.g. "13 g + 30 g dry", "1 can + 1 pouch"), and "Next weigh-in". The daily checklist and play logging are gone from Today.
+
 ## 7 December 2026 (version 60)
 
 - **Stock is more accurate**: days before today count as fed to plan (each cat's dry and wet allowance) unless you logged something of that kind that day, so unlogged dinners still come out of stock. Days at the cat hotel don't count. "Lasts to" dates skip hotel days too.

@@ -629,6 +629,7 @@
         );
       })
       .join("");
+    if (tabOn("fights")) h += vFriendMini();
     h += healthIssues();
     h += treatJoint();
     return h;
@@ -1233,7 +1234,12 @@
     );
   }
 
-  var TT = { Worming: { ic: "🐛", days: 182 }, Flea: { ic: "🛡️", days: 30 }, Other: { ic: "💉", days: 0 } };
+  var TT = {
+    Worming: { ic: "🐛", days: 182 },
+    Flea: { ic: "🛡️", days: 30 },
+    Nails: { ic: "✂️", days: 14 },
+    Other: { ic: "💉", days: 0 }
+  };
 
   function lastTreat(c, type) {
     return c.treat
@@ -1353,7 +1359,7 @@
 
   function treatJoint() {
     var cats = ["albert", "milly"],
-      types = ["Worming", "Flea"];
+      types = ["Worming", "Flea", "Nails"];
     function tile(k, ty) {
       var c = S.cats[k],
         l = lastTreat(c, ty),
@@ -1384,7 +1390,7 @@
       );
     }
     var h =
-      '<div class="card"><h2>Worming &amp; flea</h2><div class="tgrid"><span></span><span class="tcol">🐛 Worming</span><span class="tcol">🛡️ Flea</span>' +
+      '<div class="card"><h2>Worming, flea &amp; nails</h2><div class="tgrid tgrid3"><span></span><span class="tcol">🐛 Worming</span><span class="tcol">🛡️ Flea</span><span class="tcol">✂️ Nails</span>' +
       cats
         .map(function (k) {
           return (
@@ -1586,17 +1592,21 @@
       TT[r.type].ic +
       " " +
       (r.id ? "Edit " : "Log ") +
-      (r.type === "Flea" ? "flea treatment" : r.type === "Worming" ? "worming" : "treatment") +
+      (r.type === "Flea" ? "flea treatment" : r.type === "Worming" ? "worming" : r.type === "Nails" ? "nail cut" : "treatment") +
       " · " +
       esc(c.name) +
       "</h2>" +
-      '<label class="l">Product</label><input data-tr="product" value="' +
-      esc(r.product) +
-      '" placeholder="e.g. Milbemax, Bravecto, Advocate">' +
-      '<label class="l">Dose / amount</label><input data-tr="dose" value="' +
-      esc(r.dose) +
-      '" placeholder="e.g. 1 tablet, 0.5 tablet, 1 pipette 0.8 ml">' +
-      '<div class="grid2"><div><label class="l">Given on</label><input type="date" data-tr="d" value="' +
+      (r.type === "Nails"
+        ? ""
+        : '<label class="l">Product</label><input data-tr="product" value="' +
+          esc(r.product) +
+          '" placeholder="e.g. Milbemax, Bravecto, Advocate">' +
+          '<label class="l">Dose / amount</label><input data-tr="dose" value="' +
+          esc(r.dose) +
+          '" placeholder="e.g. 1 tablet, 0.5 tablet, 1 pipette 0.8 ml">') +
+      '<div class="grid2"><div><label class="l">' +
+      (r.type === "Nails" ? "Cut on" : "Given on") +
+      '</label><input type="date" data-tr="d" value="' +
       esc(r.d) +
       '" max="' +
       today() +

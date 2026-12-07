@@ -156,9 +156,15 @@ async def main():
 
         print("built app (index.html)")
         page, errors = await open_app(browser, "file://" + os.path.join(ROOT, "index.html"))
-        for tab in ["weight", "health", "calendar", "fights", "stock", "money", "info", "today"]:
+        for tab in ["weight", "health", "calendar", "stock", "money", "info", "today"]:
             await page.evaluate(f"document.querySelector('nav [data-v={tab}]').click()"); await page.clock.run_for(250)
         check(not errors, f"minified build runs every tab without errors ({errors[:1]})")
+        check(await page.evaluate("!document.querySelector('nav [data-v=fights]')"), "Friendship is not in the bottom bar")
+        await page.evaluate("document.querySelector('nav [data-v=health]').click()"); await page.clock.run_for(250)
+        check(await page.evaluate("!!document.querySelector('.fmini [data-a=fnew]')"), "Health has the Friendship card with Log a fight")
+        check(await page.evaluate("!!document.querySelector('[data-a=trnew][data-v=Nails]')"), "Health has a Nails tile")
+        await page.evaluate("document.querySelector('nav [data-v=money]').click()"); await page.clock.run_for(250)
+        check(await page.evaluate("!!document.querySelector('.rcpt') && !document.querySelector('[data-a=fwho]')"), "Costs shows one receipt, no per-cat switch")
         await browser.close()
     os.remove(os.path.join(ROOT, "_test.html"))
     print(f"\n{'ALL PASSED' if not fails else str(len(fails)) + ' FAILED'}")

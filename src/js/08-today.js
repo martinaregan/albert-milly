@@ -161,9 +161,10 @@
     var nx = [],
       e7 = addDays(t, 7);
     ks.forEach(function (k) {
-      ["Worming", "Flea"].forEach(function (ty) {
+      ["Worming", "Flea", "Nails"].forEach(function (ty) {
         var du = treatDue(S.cats[k], ty);
-        if (du && du.next <= e7) nx.push(ty + " for " + S.cats[k].name + " " + short(du.next));
+        if (du && du.next <= e7)
+          nx.push((ty === "Nails" ? "Nail cut" : ty) + " for " + S.cats[k].name + " " + short(du.next));
       });
       S.cats[k].foods
         .filter(function (f) {
@@ -395,104 +396,6 @@
       '<div class="row between u-mt6"><span class="small">Treats / extras</span><input class="amt" inputmode="decimal" data-amt="treat" value="' +
       (d.treats || 0) +
       '"></div></details></div>';
-    if (c.checks.length)
-      h +=
-        '<div class="card"><h2>Daily checklist</h2>' +
-        c.checks
-          .map(function (k, i) {
-            var done = !!d.checks[k];
-            return (
-              '<div class="check' +
-              (done ? " done" : "") +
-              '" data-a="chk" data-v="' +
-              i +
-              '"><span class="box">' +
-              (done ? "✓" : "") +
-              "</span><span>" +
-              esc(k) +
-              (function () {
-                var mm = (d.meals || []).filter(function (m) {
-                    return (m.add || []).indexOf(k) >= 0;
-                  })[0],
-                  ff =
-                    mm &&
-                    c.foods.filter(function (f) {
-                      return f.id === mm.f;
-                    })[0];
-                return mm
-                  ? ' <span class="small mute">· in ' +
-                      esc(ff ? ff.name.split(" (")[0] : "a meal") +
-                      (mm.t ? " at " + mm.t : "") +
-                      "</span>"
-                  : lastDone(c, k);
-              })() +
-              "</span></div>"
-            );
-          })
-          .join("") +
-        "</div>";
-    var ps = Math.min(ui.psel || 0, S.playTypes.length - 1),
-      done = S.playTypes
-        .filter(function (p) {
-          return d.play[p];
-        })
-        .map(function (p) {
-          return esc(p) + " " + d.play[p];
-        });
-    var TM = tGet(),
-      tmHere = TM && TM.cat === ui.cat;
-    h +=
-      '<details class="nf" data-open="tplayc"' +
-      (tmHere ? " open" : isOpen("tplayc", false)) +
-      "><summary><span>🧶 Play · " +
-      t.play +
-      " min today" +
-      (tmHere ? ' <span class="nfc">⏱ on</span>' : "") +
-      '</span></summary><div class="card u-m0">' +
-      (TM
-        ? timerBanner().replace(
-            "position:sticky;top:calc(env(safe-area-inset-top) + 34px);z-index:4",
-            "margin:0 0 12px"
-          )
-        : "") +
-      (done.length
-        ? '<div class="u-mb10">' +
-          S.playTypes
-            .filter(function (p) {
-              return d.play[p];
-            })
-            .map(function (p) {
-              return (
-                '<div class="srow"><div class="u-flex1"><b>' +
-                esc(p) +
-                "</b></div><b>" +
-                d.play[p] +
-                ' min</b><button class="x" data-a="pldel" data-v="' +
-                esc(p) +
-                '">✕</button></div>'
-              );
-            })
-            .join("") +
-          "</div>"
-        : '<div class="mute small u-mb10">Nothing logged yet today.</div>') +
-      '<button class="symbtn fbtn u-minh58 u-fs17" data-a="plopen">🧶 Log play</button>' +
-      '<details data-open="tplay"' +
-      isOpen("tplay", false) +
-      ' style="margin-top:8px"><summary class="small mute">Edit minutes</summary>' +
-      S.playTypes
-        .map(function (p, i) {
-          return (
-            '<div class="row between u-mt6"><span class="small">' +
-            esc(p) +
-            '</span><span class="row"><input class="amt" inputmode="numeric" data-amt="play" data-k="' +
-            i +
-            '" value="' +
-            (d.play[p] || 0) +
-            '"><span class="mute small">min</span></span></div>'
-          );
-        })
-        .join("") +
-      "</details></div></details>";
     var hasN = !!(d.note || d.photos.length);
     h +=
       '<details class="nf" data-open="tnote"' +

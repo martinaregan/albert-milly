@@ -1,5 +1,5 @@
 /* 20-start: Swipes between tabs, swipe to delete, start-up, background sync, offline support. Must stay last. */
-  var TABS = ["today", "weight", "health", "calendar", "fights", "stock", "money", "info"],
+  var TABS = ["today", "weight", "health", "calendar", "stock", "money", "info"],
     sw = null;
 
   document.addEventListener(

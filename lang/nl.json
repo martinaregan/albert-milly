@@ -1,5 +1,11 @@
 {
 "t": {
+"Worming, flea & nails": "Ontworming, vlo en nagels",
+"✂️ Nails": "✂️ Nagels",
+"Cut on": "Geknipt op",
+"Dry food": "Droogvoer",
+"❤ Friendship": "❤ Vrienden",
+"No fights in the last 7 days": "Geen ruzies in de laatste 7 dagen",
 "Need to buy": "Nog kopen",
 "✓ Got it": "✓ Gekocht",
 "What was on the receipt (optional)": "Wat er op de bon stond (optioneel)",
@@ -123,7 +129,6 @@
 "Drop off": "Brengen",
 "Dry": "Droog",
 "Dry allowance (g/day, total)": "Droogvoer (g/dag, totaal)",
-"Dry food": "Droogvoer",
 "Dry food a day (g)": "Droogvoer per dag (g)",
 "Edit": "Bewerken",
 "Edit in Info": "Bewerken bij Info",
@@ -658,6 +663,10 @@
 "Edit a note: tap a note you wrote to change the text, the time or who it's for": "Notitie bewerken: tik op een notitie die je schreef om de tekst, de tijd of de ontvanger te wijzigen"
 },
 "p": [
+[
+"Nail cut (due for|for) (.+)",
+"Nagels knippen \\1 \\2"
+],
 [
 "Dry: lasts to ~(.+) · Wet: lasts to ~(.+)",
 "Droog: tot ~\\1 · Nat: tot ~\\2"

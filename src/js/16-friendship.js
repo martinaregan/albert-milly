@@ -200,6 +200,47 @@
     return h;
   }
 
+  // Friendship, cut down to what gets used, as one card on Health: how this week compares, log a fight or a
+  // calm moment, and the fight log. The full page (patterns, what helps, background) is still there if the tab is on.
+  function vFriendMini() {
+    var t = today(),
+      F = S.fights,
+      w1 = F.filter(function (f) {
+        return f.d > addDays(t, -7);
+      }).length,
+      w0 = F.filter(function (f) {
+        return f.d > addDays(t, -14) && f.d <= addDays(t, -7);
+      }).length,
+      last = F.slice().sort(function (a, b) {
+        return a.d < b.d ? 1 : -1;
+      })[0],
+      since0 = last ? daysBetween(last.d, t) : null,
+      mood =
+        w1 === 0
+          ? "No fights in the last 7 days"
+          : w1 + " fight" + (w1 !== 1 ? "s" : "") + " this week" + (w1 < w0 ? ", down from " + w0 : w1 > w0 ? ", up from " + w0 : ", same as last week"),
+      lastTxt =
+        since0 == null
+          ? "No fights logged yet"
+          : since0 === 0
+            ? "Last fight: today"
+            : since0 === 1
+              ? "Last fight: yesterday"
+              : "Last fight: " + since0 + " days ago";
+    var fz = vFights(true),
+      lg = fz.indexOf("<!--lg-->");
+    return (
+      '<div class="card fmini"><h2>❤ Friendship</h2><div><b>' +
+      esc(mood) +
+      '</b><span class="small mute wlast">' +
+      lastTxt +
+      "</span></div>" +
+      '<div class="duob u-mt10"><button class="duof" data-a="fnew"><span>😾</span>Log a fight</button><button class="duoc" data-a="calmnew"><span>😊</span>Log a calm moment</button></div>' +
+      (lg >= 0 ? fz.slice(lg + 9).replace('<details class="card flog"', '<details class="card flog fmlog"') : "") +
+      "</div>"
+    );
+  }
+
   function vHows() {
     var t = today(),
       F = S.fights.filter(function (f) {

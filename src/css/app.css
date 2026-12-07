@@ -4723,3 +4723,26 @@ details.more > .note {
   border-top: 2px dashed var(--line);
   opacity: 0.75;
 }
+.tgrid.tgrid3 {
+  grid-template-columns: auto 1fr 1fr 1fr;
+  gap: 6px;
+}
+.tgrid3 .ttile .tbig {
+  font-size: 18px;
+}
+.hlwhat {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.fmini .wlast {
+  display: block;
+  margin-top: 2px;
+}
+.fmini .fmlog {
+  box-shadow: none;
+  background: var(--bg);
+  margin: 10px 0 0;
+  padding: 10px 12px;
+}
