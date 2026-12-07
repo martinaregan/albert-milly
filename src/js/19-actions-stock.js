@@ -111,3 +111,20 @@ ACT["rssave"] = function (e, t, a, v, c) {
   ui.modal = null;
   change();
 };
+
+// Need to buy: a plain list you add to and tick off. Nothing is worked out for you.
+ACT["shopadd"] = function (e, t, a, v, c) {
+  var inp = document.getElementById("shopin"),
+    txt = inp && inp.value.trim();
+  if (!txt) return;
+  S.shop = S.shop || [];
+  S.shop.push({ id: uid(), t: txt, at: today(), by: (GH && GH.who) || "" });
+  change();
+};
+
+ACT["shopdone"] = function (e, t, a, v, c) {
+  S.shop = (S.shop || []).filter(function (x) {
+    return x.id !== v;
+  });
+  change();
+};

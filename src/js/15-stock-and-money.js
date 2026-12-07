@@ -137,30 +137,81 @@
     return out;
   }
 
-  function usedSince(c, f, since) {
-    var u = 0;
-    Object.keys(c.days).forEach(function (d) {
-      if (d >= since) u += ((c.days[d].f || {})[f.id] || 0) + ((c.days[d].waste || {})[f.id] || 0);
+  // At the cat hotel on day d (drop-off day counts as away, pick-up day as home): nothing comes out of home stock.
+  function atHotel(k, d) {
+    var nm = S.cats[k].name;
+    return ((S.info && S.info.bookings) || []).some(function (b) {
+      return (
+        b.from && b.to && b.from <= d && d < b.to && (!(b.cats || []).length || (b.cats || []).indexOf(nm) >= 0)
+      );
     });
-    return u;
+  }
+
+  function kindOf(c, fid) {
+    for (var i = 0; i < c.foods.length; i++) if (c.foods[i].id === fid) return c.foods[i].kind;
+    return "";
+  }
+
+  // What the plan says this food uses a day: the cat's dry or wet allowance, shared between its main foods of that kind.
+  function planDaily(k, f) {
+    var c = S.cats[k];
+    if (!f.main) return 0;
+    var n = c.foods.filter(function (x) {
+      return x.main && x.kind === f.kind;
+    }).length;
+    return ((f.kind === "dry" ? c.dryAllowance : c.wetAllowance) || 0) / (n || 1);
+  }
+
+  // Used on one day. Days before today count as fed to plan unless something of that kind was logged
+  // (then the log is right) or they were at the hotel. Today and the day the stock was counted use the log only.
+  function dayUse(k, f, d, logOnly) {
+    var c = S.cats[k],
+      x = c.days[d],
+      logged = x ? ((x.f || {})[f.id] || 0) + ((x.waste || {})[f.id] || 0) : 0;
+    if (logOnly || atHotel(k, d)) return logged;
+    var kindLogged =
+      x &&
+      Object.keys(x.f || {}).some(function (fid) {
+        return (x.f[fid] || 0) > 0 && kindOf(c, fid) === f.kind;
+      });
+    return kindLogged ? logged : planDaily(k, f);
   }
 
   function stockOf(k, f) {
     var c = S.cats[k],
-      st = S.stock[f.id];
+      st = S.stock[f.id],
+      t = today();
     if (!st || st.qty === "") return null;
-    var rem = st.qty - (usedSince(c, f, st.on) - (st.usedAtSet || 0));
-    var daily = 0,
-      n = 0;
-    for (var i = 1; i <= 7; i++) {
-      var x = peek(c, addDays(today(), -i));
-      if (x && x.f && x.f[f.id]) {
-        daily += x.f[f.id];
-        n++;
-      }
+    var used = 0,
+      d = st.on,
+      i = 0;
+    while (d <= t && i < 800) {
+      used += dayUse(k, f, d, d === st.on || d === t);
+      d = addDays(d, 1);
+      i++;
     }
-    daily = n ? daily / n : (f.kind === "dry" ? c.dryAllowance : c.wetAllowance) || 0;
-    return { rem: Math.max(0, rem), daily: daily, days: daily ? Math.floor(Math.max(0, rem) / daily) : null };
+    var rem = Math.max(0, st.qty - (used - (st.usedAtSet || 0)));
+    var daily = planDaily(k, f),
+      n = 0;
+    if (!daily) {
+      for (var j = 1; j <= 7; j++) {
+        var px = peek(c, addDays(t, -j));
+        if (px && px.f && px.f[f.id]) {
+          daily += px.f[f.id];
+          n++;
+        }
+      }
+      daily = n ? daily / n : 0;
+    }
+    if (!daily) return { rem: rem, daily: 0, days: null };
+    // Walk forward: what's left of today's plan, then a full day each day, skipping hotel days.
+    var r = rem - Math.max(0, daily - dayUse(k, f, t, true)),
+      days = 0;
+    while (r >= 0 && days < 400) {
+      days++;
+      if (!atHotel(k, addDays(t, days))) r -= daily;
+    }
+    return { rem: rem, daily: daily, days: Math.max(0, days - 1) };
   }
 
   function extraRem(x) {
@@ -208,17 +259,6 @@
         o.left +
         (o.days != null ? " · runs out ~" + short(addDays(today(), o.days)) : "") +
         "</div>" +
-        (function () {
-          var ob = orderBy(k, f);
-          return ob
-            ? '<div class="small" style="margin-top:2px;font-weight:700;color:' +
-                (ob.days < 7 ? "var(--bad)" : "var(--mute)") +
-                '">🛒 Order by ' +
-                (ob.days <= 0 ? "today" : short(ob.by)) +
-                esc(ob.why) +
-                "</div>"
-            : "";
-        })() +
         (o.st && o.days != null
           ? '<div class="bar' +
             (o.days < 7 ? " over" : "") +
@@ -246,81 +286,27 @@
         "</div>"
       );
     }
-    var low = [];
-    ["albert", "milly"].forEach(function (k) {
-      S.cats[k].foods
-        .filter(function (f) {
-          return f.main;
-        })
-        .forEach(function (f) {
-          var ob = orderBy(k, f);
-          if (ob && ob.days < 7) low.push([k, f, ob.days]);
-        });
-    });
-    low.sort(function (a, b) {
-      return a[2] - b[2];
-    });
-    var xl = S.extraStock.filter(function (x) {
-      if (x.need) return true;
-      if (x.group === "treat") return false;
-      var r = extraRem(x);
-      return r != null && r <= (x.unit === "sticks" || x.unit === "scoops" || x.unit === "doses" ? 5 : 0);
-    });
-    var nb = low.length + xl.length,
-      soon =
-        low.filter(function (x) {
-          return x[2] < 3;
-        }).length +
-        xl.filter(function (x) {
-          return extraRem(x) === 0;
-        }).length;
+    var shop = S.shop || [];
     var h =
-      '<div class="wcount' +
-      (soon ? " urgent" : nb ? " over" : "") +
-      '"' +
-      (nb ? ' data-a="gobuy" style="cursor:pointer"' : "") +
-      '><div><span class="mute small">Shopping</span><b>' +
-      (nb ? nb + " to buy soon" : "All stocked up") +
-      '</b><span class="mute small">' +
-      (nb
-        ? (soon ? soon + " out or gone within 3 days" : "Nothing urgent yet") + " · tap to see"
-        : "Nothing runs out this week") +
-      '</span></div><div class="wdays' +
-      (nb ? "" : " now") +
-      '">' +
-      (nb ? "<span>" + nb + "</span><small>" + (nb > 1 ? "items" : "item") + "</small>" : "✓") +
-      "</div></div>";
-    h +=
-      '<div class="card" id="buysoon"><div class="row between u-nowrap"><h2 class="u-m0">🛒 Buy soon</h2>' +
+      '<div class="card"><div class="row between u-nowrap"><h2 class="u-m0">📝 Need to buy</h2>' +
       editBtn("stock") +
       "</div>" +
-      (nb
-        ? low
-            .map(function (x) {
-              return row(x[0], x[1], true);
-            })
-            .join("") +
-          xl
-            .map(function (x) {
-              var r = extraRem(x),
-                i = S.extraStock.indexOf(x);
-              return (
-                '<div class="srow"><div class="u-flex1"><div class="u-fw700">' +
-                esc(x.name) +
-                '</div><div class="small mute">' +
-                (x.need ? "You marked this to buy" : r + " " + esc(x.unit || "") + " left") +
-                "</div></div>" +
-                '<span class="dpill bad u-mr6">' +
-                (x.need ? "To buy" : r === 0 ? "Out" : "Low") +
-                '</span><button class="b s" style="flex:none" data-a="xbought" data-v="' +
-                i +
-                '">✓ Bought</button>' +
-                "</div>"
-              );
-            })
-            .join("")
-        : '<div class="note u-mt6">✅ Nothing running low.</div>') +
-      "</div>";
+      shop
+        .map(function (x) {
+          return (
+            '<div class="srow"><div class="u-flex1 u-minw0"><div class="u-fw700">' +
+            esc(x.t) +
+            '</div><div class="small mute">' +
+            esc(x.by || "") +
+            (x.by ? " · " : "") +
+            short(x.at) +
+            '</div></div><button class="b s" style="flex:none" data-a="shopdone" data-v="' +
+            esc(x.id) +
+            '">✓ Got it</button></div>'
+          );
+        })
+        .join("") +
+      '<div class="row u-mt8 u-gap8"><input id="shopin" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>';
     ["albert", "milly"].forEach(function (k) {
       var c = S.cats[k],
         mains = c.foods.filter(function (f) {
@@ -332,11 +318,11 @@
       var sub =
         mains
           .map(function (f) {
-            var ob = orderBy(k, f),
-              o = info(k, f);
+            var o = info(k, f);
             return (
               (f.kind === "dry" ? "Dry" : "Wet") +
-              (ob ? ": order by " + (ob.days <= 0 ? "today" : short(ob.by)) : ": " + o.left)
+              ": " +
+              (o.days != null ? "lasts to ~" + short(addDays(today(), o.days)) : o.left)
             );
           })
           .join(" · ") || "Tap to add food";
@@ -395,11 +381,7 @@
       if (!xs.length) return;
       var lowN = xs.filter(function (p) {
         var r = extraRem(p[0]);
-        return (
-          p[0].need ||
-          (r != null &&
-            r <= (p[0].unit === "sticks" || p[0].unit === "scoops" || p[0].unit === "doses" ? 5 : 0))
-        );
+        return r != null && r <= (p[0].unit === "sticks" || p[0].unit === "scoops" || p[0].unit === "doses" ? 5 : 0);
       }).length;
       h +=
         '<details class="catcard catd icard" data-open="sg' +
@@ -444,14 +426,9 @@
                   '" placeholder="how many" value="' +
                   (r == null ? "" : r) +
                   '">'
-                : (lw ? '<span class="dpill bad">' + (r === 0 ? "Out" : "Low") + "</span>" : "") +
-                  '<button class="b s' +
-                  (x.need ? " p" : " ghost") +
-                  '" style="flex:none" data-a="xneed" data-v="' +
-                  i +
-                  '">' +
-                  (x.need ? "🛒 On list" : "🛒 Buy") +
-                  "</button>") +
+                : lw
+                  ? '<span class="dpill bad">' + (r === 0 ? "Out" : "Low") + "</span>"
+                  : "") +
               "</div>"
             );
           })

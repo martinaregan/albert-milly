@@ -1,5 +1,7 @@
 {
 "t": {
+"Need to buy": "Nog kopen",
+"✓ Got it": "✓ Gekocht",
 "What was on the receipt (optional)": "Wat er op de bon stond (optioneel)",
 "No breakdown yet. Tap Edit to add what was on the receipt.": "Nog niets gespecificeerd. Tik op Bewerken om toe te voegen wat er op de bon stond.",
 "Not paid yet, so not in the total": "Nog niet betaald, dus niet in het totaal",
@@ -656,6 +658,18 @@
 "Edit a note: tap a note you wrote to change the text, the time or who it's for": "Notitie bewerken: tik op een notitie die je schreef om de tekst, de tijd of de ontvanger te wijzigen"
 },
 "p": [
+[
+"Dry: lasts to ~(.+) · Wet: lasts to ~(.+)",
+"Droog: tot ~\\1 · Nat: tot ~\\2"
+],
+[
+"Dry: lasts to ~(.+)",
+"Droog: tot ~\\1"
+],
+[
+"Wet: lasts to ~(.+)",
+"Nat: tot ~\\1"
+],
 [
 "Items add up to (.+), not (.+)",
 "Samen \\1, niet \\2"

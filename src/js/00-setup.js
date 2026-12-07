@@ -186,6 +186,7 @@
       if (!S.cats[k].treat) S.cats[k].treat = [];
     });
     if (!S.todos) S.todos = [];
+    if (!S.shop) S.shop = [];
     if (!S.stock) S.stock = {};
     if (!S.extraStock)
       S.extraStock = [

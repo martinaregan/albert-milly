@@ -2,6 +2,11 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 7 December 2026 (version 60)
+
+- **Stock is more accurate**: days before today count as fed to plan (each cat's dry and wet allowance) unless you logged something of that kind that day, so unlogged dinners still come out of stock. Days at the cat hotel don't count. "Lasts to" dates skip hotel days too.
+- **Need to buy**: a plain list on Stock. Type what you need, tick it off when you have it. Buy soon, order-by dates and the Buy buttons are gone.
+
 ## 7 December 2026 (version 59)
 
 - **Costs**: one view for both cats (no more Both / Albert / Milly switch). The month's costs are a receipt: tap a cost to fold it open and see what was on it, with insurance back and the totals at the bottom.

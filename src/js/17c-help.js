@@ -1,6 +1,7 @@
 /* 17c-help: First-time intro, "What's new" after an update, the emergency vet panel, and report a problem. */
   // Newest first. Add a line here with every release that changes something people will notice.
   var NEWS = [
+    ["60", "Stock counts the usual food as eaten every day, even if you didn't log it, except while they're at the cat hotel", "Stock has a simple Need to buy list instead of Buy soon and order-by dates"],
     ["59", "Costs: one view for both cats, and a receipt for each month. Tap a cost to see what was on it", "Add what was on the receipt when you add or edit a cost, one thing per line with the price at the end", "No more Coming up estimates on Costs"],
     ["58", "Edit a note: tap a note you wrote to change the text, the time or who it's for"],
     ["57", "Swipe a note left to delete it", "The top card shows who fed them: ✓ Both · Martina", "Fights: a new Run & bite option"],
