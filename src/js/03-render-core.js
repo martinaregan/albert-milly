@@ -31,7 +31,8 @@
       ui.modal = setupWiz;
     }
     applyTheme();
-    document.body.className = ui.cat;
+    // Every page shows both cats now, so the app keeps Albert's orange look whichever cat you tap.
+    document.body.className = "albert";
     try {
       localStorage.setItem(LS + "-ui", JSON.stringify({ cat: ui.cat, tab: ui.tab, calWho: ui.calWho }));
     } catch (e) {}

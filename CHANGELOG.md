@@ -2,6 +2,10 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 8 December 2026 (version 63)
+
+- **Stays orange**: tapping one of Milly's tiles or meals on Food & play (or anything of hers on another page) no longer switches the whole app to her grey and pink colours. Milly's own cards and face stay black.
+
 ## 7 December 2026 (version 62)
 
 - **Food & play is one view for both cats**: the Albert / Milly switch is gone from the top. Today so far has a column for each cat (dry, wet, kcal, treats); tap a cat's Dry or Wet to log for that cat.
