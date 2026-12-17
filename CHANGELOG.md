@@ -2,6 +2,12 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 17 December 2026 (version 64)
+
+- **Food list instead of Stock**: no more counting. Each cat has what the vet recommends (with a link to buy it), Likes and Doesn't like, typed in by hand. **Get soon** puts a vet food on Need to buy, with its link. The "Order by" lines on Food & play and the supplement, treat and household counts are gone. The automatic likes on Weight are gone too.
+- **Issues on Health**: start an issue (e.g. Milly's colitis) and everything about it is kept in one timeline, day by day with times: updates, poos and pees, vet visits and day notes. Add an update, mark it **Better now** (it moves to Past issues), or **Copy** it to send on. A ~ before a time means it's roughly when it was reported.
+- **Costs after insurance**: each cost on the receipt shows what you paid after the insurance payout, with the bill and what came back underneath. The receipt total and Where it went use these amounts too.
+
 ## 8 December 2026 (version 63)
 
 - **Stays orange**: tapping one of Milly's tiles or meals on Food & play (or anything of hers on another page) no longer switches the whole app to her grey and pink colours. Milly's own cards and face stay black.

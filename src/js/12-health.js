@@ -423,6 +423,7 @@
         (ui.hedit ? '<button class="b" data-a="hcancel">Cancel</button>' : "") +
         "</div></div></details>" +
         "";
+    if (!ui.hedit) h = issuesCard() + h;
     h += ["albert", "milly"]
       .map(function (k) {
         var c = S.cats[k],

@@ -121,7 +121,7 @@
     health: "Health",
     calendar: "Calendar",
     fights: "Friendship",
-    stock: "Stock",
+    stock: "Food list",
     money: "Costs",
     info: "Info"
   };

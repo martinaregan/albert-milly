@@ -4804,3 +4804,53 @@ details.more > .note {
   padding: 4px 12px;
   min-height: 0;
 }
+/* Food list */
+.fsec h3 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+}
+.card.fsec h2 + .srow,
+.fsec h3 + .srow {
+  border-top: 0;
+}
+.flink {
+  color: #a8501a;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (prefers-color-scheme: dark) {
+  .flink {
+    color: #f2a66a;
+  }
+}
+/* Issues on Health: one timeline per problem */
+.issc .iss {
+  margin-top: 10px;
+}
+.issc .iss > summary .spot {
+  margin-top: 2px;
+}
+.issd {
+  margin-top: 10px;
+}
+.issdh {
+  font-weight: 800;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.issr {
+  display: grid;
+  grid-template-columns: 50px 22px 1fr;
+  gap: 4px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.issdh + .issr {
+  border-top: 0;
+}
+.isst {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}

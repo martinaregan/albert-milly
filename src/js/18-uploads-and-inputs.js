@@ -172,32 +172,6 @@
       if (ui.b) ui.b[t.dataset.bf] = t.value;
       return;
     }
-    if (t.dataset.stock) {
-      var sp = t.dataset.stock.split("|"),
-        q = parseFloat(String(t.value).replace(",", "."));
-      if (isNaN(q)) {
-        delete S.stock[sp[1]];
-      } else setStock(sp[0], sp[1], q);
-      change();
-      return;
-    }
-    if (t.dataset.xstock) {
-      var xi = S.extraStock[+t.dataset.xstock],
-        q2 = parseFloat(String(t.value).replace(",", "."));
-      if (isNaN(q2)) {
-        xi.qty = "";
-      } else {
-        xi.qty = q2;
-        xi.on = today();
-        xi.usedAtSet = 0;
-        (xi.cat === "both" ? ["albert", "milly"] : [xi.cat || "albert"]).forEach(function (ck) {
-          var dd0 = peek(S.cats[ck], today());
-          if (xi.check && dd0 && dd0.checks && dd0.checks[xi.check]) xi.usedAtSet++;
-        });
-      }
-      change();
-      return;
-    }
     if (t.dataset.rename) {
       if (renameCat(t.dataset.rename, t.value)) change();
       else t.value = S.cats[t.dataset.rename].name;

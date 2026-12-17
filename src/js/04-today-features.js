@@ -402,31 +402,6 @@
       return !x.done && x.due && x.due <= t;
     })[0];
     if (od) act = ["Overdue: " + od.text, "calendar"];
-    if (!act) {
-      var ob = [];
-      ks.forEach(function (k) {
-        S.cats[k].foods
-          .filter(function (f) {
-            return f.main;
-          })
-          .forEach(function (f) {
-            var o = orderBy(k, f);
-            if (o && o.days < 7) ob.push([o, f, k]);
-          });
-      });
-      ob.sort(function (a, b) {
-        return a[0].days - b[0].days;
-      });
-      if (ob[0])
-        act = [
-          "Order " +
-            esc(S.cats[ob[0][2]].name) +
-            "'s " +
-            esc(ob[0][1].name.split(" (")[0].replace(/ \d.*$/, "")) +
-            (ob[0][0].days <= 0 ? " today" : " by " + short(ob[0][0].by)),
-          "stock"
-        ];
-    }
     if (!act)
       ((S.info && S.info.bookings) || []).forEach(function (b) {
         if (!act && b.from && b.from >= t && daysBetween(t, b.from) <= 7) {

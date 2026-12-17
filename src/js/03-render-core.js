@@ -111,7 +111,7 @@
         [
           "stock",
           '<svg class="navtin" viewBox="0 0 34 28"><g transform="translate(1 4)"><rect x="0" y="2" width="15" height="20" rx="2.5" fill="#b9bec6"/><ellipse cx="7.5" cy="2.5" rx="7.5" ry="2.5" fill="#dfe3e8"/><ellipse cx="7.5" cy="2.5" rx="5.5" ry="1.4" fill="#c9ced5"/><path d="M4.5 2.3h6" stroke="#8d939b" stroke-width="1" stroke-linecap="round"/><rect x="0" y="9.0" width="15" height="10.0" fill="#e8822f"/><path d="M3.5 14.0q3-3 6 0q-3 3-6 0zM9.5 14.0l2.4-1.8v3.6z" fill="#fff"/><rect x="0" y="20.5" width="15" height="1.5" rx=".75" fill="#9aa0a8"/></g><g transform="translate(17 9)"><rect x="0" y="2" width="14" height="15" rx="2.5" fill="#b9bec6"/><ellipse cx="7.0" cy="2.5" rx="7.0" ry="2.5" fill="#dfe3e8"/><ellipse cx="7.0" cy="2.5" rx="5.0" ry="1.4" fill="#c9ced5"/><path d="M4.0 2.3h6" stroke="#8d939b" stroke-width="1" stroke-linecap="round"/><rect x="0" y="7.25" width="14" height="7.5" fill="#e8822f"/><path d="M3.0 11.0q3-3 6 0q-3 3-6 0zM9.0 11.0l2.4-1.8v3.6z" fill="#fff"/><rect x="0" y="15.5" width="14" height="1.5" rx=".75" fill="#9aa0a8"/></g></svg>',
-          "Stock"
+          "Food list"
         ],
         [
           "money",

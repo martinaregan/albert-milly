@@ -1,4 +1,4 @@
-/* 15-stock-and-money: Stock and order-by dates, the Money tab, repeating costs, insurance claims. */
+/* 15-stock-and-money: the Food list (vet food, likes, dislikes, Need to buy), the Money tab, repeating costs, insurance claims. */
   function costWiz() {
     var x = ui.cs,
       steps = ["cat", "who", "amount", "done"],
@@ -80,32 +80,161 @@
     );
   }
 
-  function orderBy(k, f) {
-    var st = stockOf(k, f);
-    if (!st || st.days == null) return null;
-    var t = today(),
-      out = addDays(t, st.days),
-      nm = S.cats[k].name,
-      by = out,
-      why = "";
-    ((S.info && S.info.bookings) || []).forEach(function (b) {
-      if (!b.from || !b.to || b.to < t) return;
-      if ((b.cats || []).length && (b.cats || []).indexOf(nm) < 0) return;
-      if (b.from <= out && b.to > out && b.from < by) {
-        by = b.from;
-        why =
-          " (to cover " +
-          (b.place || "the booking").split(" ")[0] +
-          " " +
-          short(b.from) +
-          " to " +
-          short(b.to) +
-          ")";
-      }
+  // Food list: for each cat, what the vet recommends (with a link to buy it), likes and dislikes.
+  // Typed in by hand. Nothing is counted.
+  var FL = {
+    vetFood: ["🩺", "What the vet recommends", "e.g. Hill's z/d wet, 1 can a day"],
+    likes: ["😋", "Likes", "e.g. Whiskas fish in jelly"],
+    dislikes: ["🙅", "Doesn't like", "e.g. pâté"]
+  };
+
+  function shopName(link) {
+    try {
+      return new URL(link).hostname.replace(/^www\./, "");
+    } catch (e) {
+      return "Link";
+    }
+  }
+
+  function onShop(k, id) {
+    return (S.shop || []).some(function (x) {
+      return x.src === k + "|" + id;
     });
-    var ob = addDays(by, -3);
-    if (ob < t) ob = t;
-    return { by: ob, days: daysBetween(t, ob), out: out, why: why };
+  }
+
+  function foodList(k, key) {
+    var xs = S.cats[k][key] || [],
+      m = FL[key],
+      vf = key === "vetFood";
+    return (
+      '<div class="fsec"><h3>' +
+      m[0] +
+      " " +
+      m[1] +
+      "</h3>" +
+      xs
+        .map(function (x) {
+          return (
+            '<div class="srow"><div class="u-flex1 u-minw0"><div class="u-fw700">' +
+            esc(x.t) +
+            "</div>" +
+            (x.link
+              ? '<a class="small flink" href="' +
+                esc(x.link) +
+                '" target="_blank" rel="noopener">Buy on ' +
+                esc(shopName(x.link)) +
+                " ↗</a>"
+              : "") +
+            "</div>" +
+            (vf
+              ? onShop(k, x.id)
+                ? '<span class="dpill ok">On the list</span>'
+                : '<button class="b s" style="flex:none" data-a="fsoon" data-k="' +
+                  k +
+                  '" data-v="' +
+                  esc(x.id) +
+                  '">🛒 Get soon</button>'
+              : "") +
+            '<button class="x" data-a="fdel" data-k="' +
+            k +
+            '" data-l="' +
+            key +
+            '" data-v="' +
+            esc(x.id) +
+            '" aria-label="Remove ' +
+            esc(x.t) +
+            '">✕</button></div>'
+          );
+        })
+        .join("") +
+      (xs.length ? "" : '<div class="small mute">Nothing yet.</div>') +
+      (vf
+        ? '<input id="fl-' +
+          k +
+          '-vetFood" class="u-mt8" data-enter="fadd" placeholder="' +
+          esc(m[2]) +
+          '"><div class="row u-mt6 u-gap8"><input id="fl-' +
+          k +
+          '-link" class="u-flex1" data-enter="fadd" inputmode="url" placeholder="Link to buy it (optional)">'
+        : '<div class="row u-mt8 u-gap8"><input id="fl-' +
+          k +
+          "-" +
+          key +
+          '" class="u-flex1" data-enter="fadd" placeholder="' +
+          esc(m[2]) +
+          '">') +
+      '<button class="b s p" style="flex:none" data-a="fadd" data-k="' +
+      k +
+      '" data-l="' +
+      key +
+      '">Add</button></div></div>'
+    );
+  }
+
+  function vStock() {
+    var shop = S.shop || [];
+    var h =
+      '<div class="card fsec"><h2 class="u-m0">📝 Need to buy</h2>' +
+      shop
+        .map(function (x) {
+          return (
+            '<div class="srow"><div class="u-flex1 u-minw0"><div class="u-fw700">' +
+            esc(x.t) +
+            '</div><div class="small mute">' +
+            esc(x.by || "") +
+            (x.by ? " · " : "") +
+            short(x.at) +
+            (x.link
+              ? ' · <a class="flink" href="' + esc(x.link) + '" target="_blank" rel="noopener">Buy ↗</a>'
+              : "") +
+            '</div></div><button class="b s" style="flex:none" data-a="shopdone" data-v="' +
+            esc(x.id) +
+            '">✓ Got it</button></div>'
+          );
+        })
+        .join("") +
+      (shop.length ? "" : '<div class="small mute u-mt6">Nothing to get. Tap Get soon on a food, or type it here.</div>') +
+      '<div class="row u-mt8 u-gap8"><input id="shopin" data-enter="shopadd" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>';
+    ["albert", "milly"].forEach(function (k) {
+      var c = S.cats[k],
+        vf = c.vetFood || [],
+        lk = (c.likes || []).length,
+        dl = (c.dislikes || []).length,
+        sub =
+          [
+            vf.length
+              ? "Vet: " +
+                vf
+                  .map(function (x) {
+                    return x.t;
+                  })
+                  .join(", ")
+              : "",
+            lk ? lk + (lk > 1 ? " likes" : " like") : "",
+            dl ? dl + " doesn't like" : ""
+          ]
+            .filter(Boolean)
+            .join(" · ") || "Add what the vet recommends, likes and dislikes";
+      h +=
+        '<details class="catcard catd" data-open="fl-' +
+        k +
+        '"' +
+        isOpen("fl-" + k, true) +
+        '><summary class="head" style="--g:var(--g-' +
+        k +
+        ')">' +
+        spot(k) +
+        "<div><b>" +
+        esc(c.name) +
+        "'s food</b><span>" +
+        esc(sub) +
+        "</span></div></summary>" +
+        foodList(k, "vetFood") +
+        foodList(k, "likes") +
+        foodList(k, "dislikes") +
+        "</details>";
+    });
+    return h;
   }
 
   function addMon(ds, n) {
@@ -137,343 +266,6 @@
     return out;
   }
 
-  // At the cat hotel on day d (drop-off day counts as away, pick-up day as home): nothing comes out of home stock.
-  function atHotel(k, d) {
-    var nm = S.cats[k].name;
-    return ((S.info && S.info.bookings) || []).some(function (b) {
-      return (
-        b.from && b.to && b.from <= d && d < b.to && (!(b.cats || []).length || (b.cats || []).indexOf(nm) >= 0)
-      );
-    });
-  }
-
-  function kindOf(c, fid) {
-    for (var i = 0; i < c.foods.length; i++) if (c.foods[i].id === fid) return c.foods[i].kind;
-    return "";
-  }
-
-  // What the plan says this food uses a day: the cat's dry or wet allowance, shared between its main foods of that kind.
-  function planDaily(k, f) {
-    var c = S.cats[k];
-    if (!f.main) return 0;
-    var n = c.foods.filter(function (x) {
-      return x.main && x.kind === f.kind;
-    }).length;
-    return ((f.kind === "dry" ? c.dryAllowance : c.wetAllowance) || 0) / (n || 1);
-  }
-
-  // Used on one day. Days before today count as fed to plan unless something of that kind was logged
-  // (then the log is right) or they were at the hotel. Today and the day the stock was counted use the log only.
-  function dayUse(k, f, d, logOnly) {
-    var c = S.cats[k],
-      x = c.days[d],
-      logged = x ? ((x.f || {})[f.id] || 0) + ((x.waste || {})[f.id] || 0) : 0;
-    if (logOnly || atHotel(k, d)) return logged;
-    var kindLogged =
-      x &&
-      Object.keys(x.f || {}).some(function (fid) {
-        return (x.f[fid] || 0) > 0 && kindOf(c, fid) === f.kind;
-      });
-    return kindLogged ? logged : planDaily(k, f);
-  }
-
-  function stockOf(k, f) {
-    var c = S.cats[k],
-      st = S.stock[f.id],
-      t = today();
-    if (!st || st.qty === "") return null;
-    var used = 0,
-      d = st.on,
-      i = 0;
-    while (d <= t && i < 800) {
-      used += dayUse(k, f, d, d === st.on || d === t);
-      d = addDays(d, 1);
-      i++;
-    }
-    var rem = Math.max(0, st.qty - (used - (st.usedAtSet || 0)));
-    var daily = planDaily(k, f),
-      n = 0;
-    if (!daily) {
-      for (var j = 1; j <= 7; j++) {
-        var px = peek(c, addDays(t, -j));
-        if (px && px.f && px.f[f.id]) {
-          daily += px.f[f.id];
-          n++;
-        }
-      }
-      daily = n ? daily / n : 0;
-    }
-    if (!daily) return { rem: rem, daily: 0, days: null };
-    // Walk forward: what's left of today's plan, then a full day each day, skipping hotel days.
-    var r = rem - Math.max(0, daily - dayUse(k, f, t, true)),
-      days = 0;
-    while (r >= 0 && days < 400) {
-      days++;
-      if (!atHotel(k, addDays(t, days))) r -= daily;
-    }
-    return { rem: rem, daily: daily, days: Math.max(0, days - 1) };
-  }
-
-  function extraRem(x) {
-    if (x.qty === "" || x.qty == null) return null;
-    if (!x.check) return +x.qty;
-    var u = 0;
-    (x.cat === "both" ? ["albert", "milly"] : [x.cat || "albert"]).forEach(function (ck) {
-      var c = S.cats[ck];
-      Object.keys(c.days).forEach(function (d) {
-        if (d >= x.on && c.days[d].checks && c.days[d].checks[x.check]) u++;
-      });
-    });
-    return Math.max(0, x.qty - (u - (x.usedAtSet || 0)));
-  }
-
-  function vStock() {
-    var ed = editing("stock");
-    function info(k, f) {
-      var st = stockOf(k, f),
-        left = st
-          ? f.kind === "dry"
-            ? st.rem >= 1000
-              ? (st.rem / 1000).toFixed(2) + " kg"
-              : Math.round(st.rem) + " g"
-            : fmt(st.rem) + " left"
-          : "Not set";
-      return { st: st, left: left, days: st && st.days != null ? st.days : null };
-    }
-    function pill(days) {
-      if (days == null) return '<span class="dpill">-</span>';
-      var c = days < 7 ? "bad" : days < 14 ? "warn" : "ok";
-      return '<span class="dpill ' + c + '">' + days + "d</span>";
-    }
-    function row(k, f, showCat) {
-      var o = info(k, f),
-        pct = o.days != null ? Math.min(100, (o.days / 30) * 100) : 0;
-      return (
-        '<div class="srow">' +
-        (showCat
-          ? spot(k).replace('class="spot"', 'class="spot" style="width:24px;height:24px;flex:none"')
-          : "") +
-        '<div class="u-flex1 u-minw0"><div class="ell u-fw700">' +
-        esc(f.name) +
-        '</div><div class="small mute">' +
-        o.left +
-        (o.days != null ? " · runs out ~" + short(addDays(today(), o.days)) : "") +
-        "</div>" +
-        (o.st && o.days != null
-          ? '<div class="bar' +
-            (o.days < 7 ? " over" : "") +
-            '" style="margin-top:5px;height:5px"><div style="width:' +
-            Math.max(pct, 2) +
-            '%"></div></div>'
-          : "") +
-        "</div>" +
-        (ed
-          ? '<input class="amt" inputmode="decimal" data-stock="' +
-            k +
-            "|" +
-            f.id +
-            '" placeholder="' +
-            (f.kind === "dry" ? "g" : "count") +
-            '" value="' +
-            (o.st ? Math.round(o.st.rem * 10) / 10 : "") +
-            '">'
-          : pill(o.days) +
-            '<button class="b s ghost" style="flex:none" data-a="restock" data-v="' +
-            k +
-            "|" +
-            f.id +
-            '">+</button>') +
-        "</div>"
-      );
-    }
-    var shop = S.shop || [];
-    var h =
-      '<div class="card"><div class="row between u-nowrap"><h2 class="u-m0">📝 Need to buy</h2>' +
-      editBtn("stock") +
-      "</div>" +
-      shop
-        .map(function (x) {
-          return (
-            '<div class="srow"><div class="u-flex1 u-minw0"><div class="u-fw700">' +
-            esc(x.t) +
-            '</div><div class="small mute">' +
-            esc(x.by || "") +
-            (x.by ? " · " : "") +
-            short(x.at) +
-            '</div></div><button class="b s" style="flex:none" data-a="shopdone" data-v="' +
-            esc(x.id) +
-            '">✓ Got it</button></div>'
-          );
-        })
-        .join("") +
-      '<div class="row u-mt8 u-gap8"><input id="shopin" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>';
-    ["albert", "milly"].forEach(function (k) {
-      var c = S.cats[k],
-        mains = c.foods.filter(function (f) {
-          return f.main;
-        }),
-        others = c.foods.filter(function (f) {
-          return !f.main;
-        });
-      var sub =
-        mains
-          .map(function (f) {
-            var o = info(k, f);
-            return (
-              (f.kind === "dry" ? "Dry" : "Wet") +
-              ": " +
-              (o.days != null ? "lasts to ~" + short(addDays(today(), o.days)) : o.left)
-            );
-          })
-          .join(" · ") || "Tap to add food";
-      h +=
-        '<details class="catcard catd" data-open="stk-' +
-        k +
-        '"' +
-        (ed ? " open" : isOpen("stk-" + k, false)) +
-        '><summary class="head" style="--g:var(--g-' +
-        k +
-        ')">' +
-        spot(k) +
-        "<div><b>" +
-        esc(c.name) +
-        "'s food</b><span>" +
-        esc(sub) +
-        "</span></div></summary>" +
-        mains
-          .map(function (f) {
-            return row(k, f);
-          })
-          .join("");
-      if (others.length)
-        h +=
-          '<details class="nf" data-open="sto' +
-          k +
-          '"' +
-          (ed ? " open" : isOpen("sto" + k, false)) +
-          '><summary><span>🥫 Other food in the cupboard <span class="nfc">' +
-          others.length +
-          "</span></span></summary>" +
-          others
-            .map(function (f) {
-              return row(k, f);
-            })
-            .join("") +
-          "</details>";
-      h +=
-        '<button class="b s ghost" style="margin-top:10px" data-a="addfood2" data-k="' +
-        k +
-        '">+ New food</button></details>';
-    });
-    var G = [
-      ["supp", "💊", "Supplements", "#ffffff,#e7e5e4"],
-      ["treat", "🍬", "Treats", "#f6a25e,#d4622a"],
-      ["home", "🏠", "Household", "#52525b,#18181b"]
-    ];
-    G.forEach(function (g) {
-      var xs = S.extraStock
-        .map(function (x, i) {
-          return [x, i];
-        })
-        .filter(function (p) {
-          return (p[0].group || "home") === g[0];
-        });
-      if (!xs.length) return;
-      var lowN = xs.filter(function (p) {
-        var r = extraRem(p[0]);
-        return r != null && r <= (p[0].unit === "sticks" || p[0].unit === "scoops" || p[0].unit === "doses" ? 5 : 0);
-      }).length;
-      h +=
-        '<details class="catcard catd icard" data-open="sg' +
-        g[0] +
-        '"' +
-        (ed ? " open" : isOpen("sg" + g[0], false)) +
-        '><summary class="head"><span class="ihic" style="background:linear-gradient(135deg,' +
-        g[3] +
-        ')">' +
-        g[1] +
-        "</span><div><b>" +
-        g[2] +
-        "</b><span>" +
-        xs.length +
-        " item" +
-        (xs.length > 1 ? "s" : "") +
-        (lowN ? " · " + lowN + " low" : " · all fine") +
-        "</span></div></summary>" +
-        xs
-          .map(function (p) {
-            var x = p[0],
-              i = p[1],
-              r = extraRem(x),
-              lw =
-                r != null && r <= (x.unit === "sticks" || x.unit === "scoops" || x.unit === "doses" ? 5 : 0);
-            return (
-              '<div class="srow"><div class="u-flex1 u-minw0"><div class="ell u-fw700">' +
-              esc(x.name) +
-              '</div><div class="small mute">' +
-              (r == null ? "Not set" : r + " " + esc(x.unit || "") + " left") +
-              (x.check ? " · counts down when ticked" : "") +
-              "</div>" +
-              (x.prev && x.prev.at === today()
-                ? '<button class="b s ghost" style="margin-top:6px" data-a="xundo" data-v="' +
-                  i +
-                  '">↩ Undo "Bought"</button>'
-                : "") +
-              "</div>" +
-              (ed
-                ? '<input class="amt" inputmode="decimal" data-xstock="' +
-                  i +
-                  '" placeholder="how many" value="' +
-                  (r == null ? "" : r) +
-                  '">'
-                : lw
-                  ? '<span class="dpill bad">' + (r === 0 ? "Out" : "Low") + "</span>"
-                  : "") +
-              "</div>"
-            );
-          })
-          .join("") +
-        "</details>";
-    });
-    return h;
-  }
-
-  function restockSheet() {
-    var p = ui.rs,
-      f = S.cats[p.k].foods.filter(function (x) {
-        return x.id === p.id;
-      })[0];
-    return (
-      '<div class="modal" data-a="close"><div class="sheet" data-stop="1"><h2 class="u-mt0">Bought more ' +
-      esc(f.name) +
-      '</h2><label class="l">' +
-      (f.kind === "dry"
-        ? "How much did you buy? (grams, e.g. 1500 for a 1.5 kg bag)"
-        : "How many cans/pouches?") +
-      '</label><input id="rsamt" inputmode="decimal"><div class="grid3 u-mt8">' +
-      (f.kind === "dry"
-        ? [1500, 3000, 8000]
-            .map(function (g) {
-              return '<button class="b s" data-a="rsq" data-v="' + g + '">' + g / 1000 + " kg</button>";
-            })
-            .join("")
-        : [12, 24, 48]
-            .map(function (n) {
-              return '<button class="b s" data-a="rsq" data-v="' + n + '">' + n + "</button>";
-            })
-            .join("")) +
-      '</div><label class="l">Price (€, optional: adds it to Money)</label><input id="rsprice" inputmode="decimal"><div class="row u-mt14"><button class="b p" data-a="rssave">Add to stock</button><button class="b" data-a="close">Cancel</button></div></div></div>'
-    );
-  }
-
-  function setStock(k, fid, qty) {
-    var c = S.cats[k],
-      f = c.foods.filter(function (x) {
-        return x.id === fid;
-      })[0],
-      t = today();
-    S.stock[fid] = { qty: qty, on: t, usedAtSet: ((peek(c, t) || {}).f || {})[fid] || 0 };
-  }
 
   var CC = [
     "Food",
@@ -648,8 +440,9 @@
       "<small>" +
       who +
       (its.length ? " · " + its.length + " item" + (its.length > 1 ? "s" : "") : "") +
+      (x.reimb ? " · " + eur(x.amount) + " bill, " + eur(x.reimb) + " back" : "") +
       "</small></span><b>" +
-      eur(x.amount) +
+      eur(x.amount - (x.reimb || 0)) +
       '</b></summary><div class="rb">' +
       body +
       "</div></details>"
@@ -682,7 +475,7 @@
     paid.forEach(function (x) {
       spent += x.amount;
       back += x.reimb || 0;
-      byc[x.cat] = (byc[x.cat] || 0) + x.amount;
+      byc[x.cat] = (byc[x.cat] || 0) + x.amount - (x.reimb || 0);
     });
     var h =
       '<div class="hero money"><div class="row between"><button class="rnd u-bg-rgba-255-255-255-_2 u-c-fff" data-a="fmon" data-v="-1">‹</button><div class="u-ta-center"><div class="sub">' +
@@ -734,7 +527,7 @@
               " " +
               k +
               '</span><div class="bar"><div style="width:' +
-              (byc[k] / mx) * 100 +
+              (mx > 0 ? (byc[k] / mx) * 100 : 0) +
               '%"></div></div><b>' +
               eur(byc[k]) +
               "</b></div>"
@@ -753,7 +546,7 @@
       " cost" +
       (paid.length !== 1 ? "s" : "") +
       "</span></span><b>" +
-      eur(spent) +
+      eur(spent - back) +
       "</b></summary>" +
       (paid.length
         ? paid.map(receiptLine).join("") +

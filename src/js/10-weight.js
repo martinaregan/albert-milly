@@ -480,71 +480,6 @@
     );
   }
 
-  function eatTally(c) {
-    var tal = {};
-    Object.keys(c.days).forEach(function (k) {
-      var x = c.days[k];
-      if (x.meals && x.meals.length)
-        x.meals.forEach(function (m) {
-          var n = tal[m.f] || (tal[m.f] = { all: 0, some: 0, no: 0 });
-          if (n[m.rx] != null) n[m.rx]++;
-        });
-      else
-        Object.keys(x.react || {}).forEach(function (fid) {
-          var r = x.react[fid],
-            n = tal[fid] || (tal[fid] = { all: 0, some: 0, no: 0 });
-          if (n[r] != null) n[r]++;
-        });
-    });
-    return tal;
-  }
-
-  function likesBlock(k, c) {
-    var tal = eatTally(c),
-      yes = [],
-      no = [];
-    c.foods.forEach(function (f) {
-      var n = tal[f.id];
-      if (!n) return;
-      (n.no > n.all + n.some ? no : yes).push(f.name);
-    });
-    function list(a, empty) {
-      return a.length
-        ? '<ul class="kvl">' +
-            a
-              .map(function (x) {
-                return "<li>" + esc(x) + "</li>";
-              })
-              .join("") +
-            "</ul>"
-        : '<div class="pl mute small">' + empty + "</div>";
-    }
-    return (
-      '<details class="nf" data-open="wfp-' +
-      k +
-      '"' +
-      isOpen("wfp-" + k, false) +
-      '><summary><span>🍽️ Food preferences</span></summary><div class="fpin"><details class="nf" data-open="wl-' +
-      k +
-      '"' +
-      isOpen("wl-" + k, false) +
-      '><summary><span>😋 Likes <span class="nfc">' +
-      yes.length +
-      "</span></span></summary>" +
-      list(yes, "Nothing yet. Foods show up here when " + esc(c.name) + " eats them.") +
-      "</details>" +
-      '<details class="nf" data-open="wn-' +
-      k +
-      '"' +
-      isOpen("wn-" + k, false) +
-      '><summary><span>🙅 Doesn\'t like <span class="nfc">' +
-      no.length +
-      "</span></span></summary>" +
-      list(no, "Nothing yet. Foods show up here when you log them as refused.") +
-      "</details></div></details>"
-    );
-  }
-
   function nextWeighIn() {
     var t = today(),
       dow = parse(t).getDay(),
@@ -651,7 +586,6 @@
           "><summary><span>🍽️ Feeding suggestion</span></summary>" +
           weightFeed(c) +
           "</details>" +
-          likesBlock(k, c) +
           "</details>"
         );
       })

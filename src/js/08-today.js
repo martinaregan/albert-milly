@@ -166,14 +166,6 @@
         if (du && du.next <= e7)
           nx.push((ty === "Nails" ? "Nail cut" : ty) + " for " + S.cats[k].name + " " + short(du.next));
       });
-      S.cats[k].foods
-        .filter(function (f) {
-          return f.main;
-        })
-        .forEach(function (f) {
-          var o = orderBy(k, f);
-          if (o && o.by <= e7) nx.push("Order " + f.name.split(" (")[0] + " by " + short(o.by));
-        });
       var q = (S.cats[k].vq || []).filter(function (x) {
         return !x.done;
       }).length;
