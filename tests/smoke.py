@@ -180,6 +180,11 @@ async def main():
         n0 = await page.evaluate("(T.S.shop||[]).length")
         await page.click("[data-a=fsoon][data-k=albert]"); await page.clock.run_for(200)
         check(await page.evaluate("(T.S.shop||[]).length") == n0 + 1 and await page.query_selector("[data-a=fsoon][data-k=albert]") is None, "Get soon puts it on Need to buy once")
+        await page.evaluate("""()=>{T.S.bought=[1,2,3,4,5].map(i=>({id:'b'+i,t:'Order '+i,d:'2026-11-0'+i,shop:'zooplus',st:'Collected',again:i==5?'2026-12-20':''}));T.render()}""")
+        rows = await page.evaluate("[...document.querySelectorAll('[data-a=boughtdel]')].map(b=>b.dataset.v)")
+        check(rows == ["b5", "b4", "b3", "b2", "b1"], "Bought online lists orders newest first")
+        await page.click("[data-a=boughtdel][data-v=b5]"); await page.clock.run_for(200)
+        check(await page.evaluate("T.S.bought.length") == 4, "an order can be removed")
         await page.click("[data-a=fdel][data-k=milly][data-l=dislikes]"); await page.clock.run_for(200)
         check(await page.evaluate("T.S.cats.milly.dislikes.length") == 0, "✕ removes it")
         await page.evaluate("""()=>{var m=T.S.cats.milly;m.issues=[{id:'i1',t:'Colitis',from:'2026-11-14',to:''}];

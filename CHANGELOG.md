@@ -2,6 +2,10 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 22 December 2026 (version 65)
+
+- **Bought online** on the Food list: what was ordered, where, when and whether it's arrived, filled in from the order emails by a daily check. Where it can be worked out, it says when to order again. Still no counting.
+
 ## 17 December 2026 (version 64)
 
 - **Food list instead of Stock**: no more counting. Each cat has what the vet recommends (with a link to buy it), Likes and Doesn't like, typed in by hand. **Get soon** puts a vet food on Need to buy, with its link. The "Order by" lines on Food & play and the supplement, treat and household counts are gone. The automatic likes on Weight are gone too.

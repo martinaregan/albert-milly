@@ -171,6 +171,44 @@
     );
   }
 
+  // Bought online: orders filled in from the shop emails (S.bought), newest first. No counting.
+  function boughtList() {
+    var xs = (S.bought || []).slice().sort(function (a, b) {
+        return a.d < b.d ? 1 : -1;
+      }),
+      row = function (x) {
+        var due = x.again && x.again <= addDays(today(), 7);
+        return (
+          '<div class="srow"><div class="u-flex1 u-minw0"><div class="u-fw700">' +
+          esc(x.t) +
+          '</div><div class="small mute">' +
+          esc([x.shop, short(x.d), x.st].filter(Boolean).join(" · ")) +
+          "</div>" +
+          (x.again
+            ? '<div class="small' + (due ? " u-fw700" : " mute") + '">Order again around ' + short(x.again) + "</div>"
+            : "") +
+          '</div><button class="x" data-a="boughtdel" data-v="' +
+          esc(x.id) +
+          '" aria-label="Remove ' +
+          esc(x.t) +
+          '">✕</button></div>'
+        );
+      };
+    if (!xs.length) return "";
+    return (
+      '<div class="card fsec"><h2 class="u-m0">📦 Bought online</h2><div class="small mute">Filled in from your order emails once a day.</div>' +
+      xs.slice(0, 4).map(row).join("") +
+      (xs.length > 4
+        ? '<details data-open="bought-old"' +
+          isOpen("bought-old", false) +
+          '><summary class="small u-mt6">Older orders</summary>' +
+          xs.slice(4).map(row).join("") +
+          "</details>"
+        : "") +
+      "</div>"
+    );
+  }
+
   function vStock() {
     var shop = S.shop || [];
     var h =
@@ -194,7 +232,8 @@
         })
         .join("") +
       (shop.length ? "" : '<div class="small mute u-mt6">Nothing to get. Tap Get soon on a food, or type it here.</div>') +
-      '<div class="row u-mt8 u-gap8"><input id="shopin" data-enter="shopadd" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>';
+      '<div class="row u-mt8 u-gap8"><input id="shopin" data-enter="shopadd" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>' +
+      boughtList();
     ["albert", "milly"].forEach(function (k) {
       var c = S.cats[k],
         vf = c.vetFood || [],

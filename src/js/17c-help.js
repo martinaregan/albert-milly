@@ -1,6 +1,7 @@
 /* 17c-help: First-time intro, "What's new" after an update, the emergency vet panel, and report a problem. */
   // Newest first. Add a line here with every release that changes something people will notice.
   var NEWS = [
+    ["65", "Bought online on the Food list: orders from zooplus, Pets Place and the like fill themselves in from the order emails, with when to order again"],
     ["64", "Stock is now a Food list: what the vet recommends (with a link to buy it), likes and doesn't like. Nothing is counted", "Issues on Health: one timeline per problem, day by day with times", "Costs show what you paid after insurance"],
     ["63", "The app stays orange: tapping something of Milly's no longer turns the colours pink and grey", "Milly keeps her black on her own cards"],
     ["62", "Food & play shows both cats together: no more switching between Albert and Milly", "Today so far has a column for each cat, and the meals are one list in time order"],

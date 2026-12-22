@@ -187,6 +187,7 @@
     });
     if (!S.todos) S.todos = [];
     if (!S.shop) S.shop = [];
+    if (!S.bought) S.bought = [];
     if (!S.stock) S.stock = {};
     if (!S.extraStock)
       S.extraStock = [

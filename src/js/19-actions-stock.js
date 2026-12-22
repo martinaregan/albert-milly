@@ -85,3 +85,10 @@ ACT["shopdone"] = function (e, t, a, v, c) {
   });
   change();
 };
+
+ACT["boughtdel"] = function (e, t, a, v, c) {
+  S.bought = (S.bought || []).filter(function (x) {
+    return x.id !== v;
+  });
+  change();
+};
