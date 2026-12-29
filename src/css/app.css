@@ -4823,6 +4823,83 @@ details.more > .note {
     color: #f2a66a;
   }
 }
+/* Plain drop-down cards (Orders, Past issues) */
+.dcard .ihic {
+  background: rgba(226, 112, 44, 0.14) !important;
+  color: #b85a1c;
+  box-shadow: none !important;
+}
+.ordh {
+  margin: 12px 0 2px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.ordr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.ordh + .ordr {
+  border-top: 0;
+}
+.ordr b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.ordr small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.ordr .orda.due {
+  color: var(--ink);
+  font-weight: 800;
+}
+.ordf {
+  flex: none;
+  width: 38px;
+  display: flex;
+  justify-content: center;
+}
+.ordf .spot {
+  width: 30px;
+  height: 30px;
+}
+.ordf .spot + .spot {
+  margin-left: -12px;
+}
+.opill {
+  flex: none;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.opill.way {
+  background: #fbe0cc;
+  color: #8f420f;
+}
+.opill.got {
+  background: #dff0e2;
+  color: #24612a;
+}
+@media (prefers-color-scheme: dark) {
+  .dcard .ihic {
+    color: #f2a66a;
+  }
+  .opill.way {
+    background: #4a2c18;
+    color: #f7c39a;
+  }
+  .opill.got {
+    background: #1f3a24;
+    color: #a9dbb1;
+  }
+}
 /* Issues on Health: one timeline per problem */
 .issc .iss {
   margin-top: 10px;

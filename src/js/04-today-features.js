@@ -884,7 +884,7 @@
         );
       });
     }
-    if (hr >= 7 && miss("dry")) n++;
+    if (hr >= 22 && miss("dry")) n++; // the last dry food of the day is at 22:00
     if (hr >= 20 && miss("wet")) n++;
     if (
       parse(t).getDay() === 6 &&

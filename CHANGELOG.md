@@ -2,6 +2,12 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 29 December 2026 (version 67)
+
+- **Orders** (was Bought online) is a closed drop-down at the bottom of the Food list, split into On the way and Arrived. Each cat's card now says how much food is at home without opening it.
+- **Past issues** moved to a drop-down at the bottom of Health. The Issues card only shows at the top while something is going on.
+- **App icon number**: today's dry food only counts from 22:00, when the last of it is due, instead of from 7 in the morning.
+
 ## 29 December 2026 (version 66)
 
 - **At home** on the Food list: how much of each food is left for each cat, about when the dry and wet food run out at their daily amounts, and the date it was counted. Cans on their way are added in.

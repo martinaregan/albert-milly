@@ -131,42 +131,52 @@
     );
   }
 
-  function issuesCard() {
-    var open = [],
-      past = [];
+  // Issues still going on sit at the top of Health. Past ones are a closed drop-down at the bottom (pastIssues).
+  function issList(past) {
+    var xs = [];
     ["albert", "milly"].forEach(function (k) {
       (S.cats[k].issues || []).forEach(function (is) {
-        (is.to ? past : open).push([k, is]);
+        if (!!is.to === past) xs.push([k, is]);
       });
     });
-    function byFrom(a, b) {
+    return xs.sort(function (a, b) {
       return a[1].from < b[1].from ? 1 : -1;
-    }
-    open.sort(byFrom);
-    past.sort(byFrom);
+    });
+  }
+
+  function issBlocks(xs) {
+    return xs
+      .map(function (p) {
+        return issBlock(p[0], p[1]);
+      })
+      .join("");
+  }
+
+  function issuesCard() {
+    var open = issList(false);
+    if (!open.length) return "";
     return (
       '<div class="card issc"><div class="row between u-nowrap"><h2 class="u-m0">📓 Issues</h2><button class="b s ghost" data-a="issnew">+ New issue</button></div>' +
-      (open.length
-        ? open
-            .map(function (p) {
-              return issBlock(p[0], p[1]);
-            })
-            .join("")
-        : '<div class="small mute u-mt6">Nothing going on. When one of them has a problem, start an issue and everything about it is kept here in order.</div>') +
-      (past.length
-        ? '<details class="nf" data-open="isspast"' +
-          isOpen("isspast", false) +
-          '><summary><span>Past issues <span class="nfc">' +
-          past.length +
-          "</span></span></summary>" +
-          past
-            .map(function (p) {
-              return issBlock(p[0], p[1]);
-            })
-            .join("") +
-          "</details>"
-        : "") +
+      issBlocks(open) +
       "</div>"
+    );
+  }
+
+  function pastIssues() {
+    var past = issList(true),
+      add = issList(false).length ? "" : '<button class="b s w u-mt10" data-a="issnew">+ New issue</button>';
+    return dropCard(
+      "isspast",
+      "📓",
+      past.length ? "Past issues" : "Issues",
+      past.length
+        ? past
+            .map(function (p) {
+              return S.cats[p[0]].name + ": " + p[1].t;
+            })
+            .join(" · ")
+        : "Keep everything about a problem in one place",
+      '<div class="issc">' + issBlocks(past) + "</div>" + add
     );
   }
 

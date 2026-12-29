@@ -633,6 +633,7 @@
     if (tabOn("fights")) h += vFriendMini();
     h += healthIssues();
     h += treatJoint();
+    if (!ui.hedit) h += pastIssues();
     return h;
   }
 

@@ -1,6 +1,7 @@
 /* 17c-help: First-time intro, "What's new" after an update, the emergency vet panel, and report a problem. */
   // Newest first. Add a line here with every release that changes something people will notice.
   var NEWS = [
+    ["67", "Orders is a drop-down at the bottom of the Food list, and each cat's card says how much food is at home before you open it", "Past issues moved to the bottom of Health, in a drop-down", "The number on the app icon doesn't count dry food until 22:00"],
     ["66", "Food at home on the Food list: how much of each food is left for each cat, and about when it runs out", "Drop-downs start closed when you open the app"],
     ["65", "Bought online on the Food list: orders from zooplus, Pets Place and the like fill themselves in from the order emails, with when to order again"],
     ["64", "Stock is now a Food list: what the vet recommends (with a link to buy it), likes and doesn't like. Nothing is counted", "Issues on Health: one timeline per problem, day by day with times", "Costs show what you paid after insurance"],

@@ -174,7 +174,7 @@
   // At home: how much of each food is left (S.stock, kept up to date outside the app) and roughly how long it
   // lasts at the cat's daily amount. Counts from long before the latest one are left out. Orders on their way
   // with a food and qty (S.bought) are added to how long it lasts.
-  function atHome(k) {
+  function homeFoods(k) {
     var c = S.cats[k],
       xs = c.foods
         .map(function (f) {
@@ -198,18 +198,45 @@
       last = xs.reduce(function (m, x) {
         return x.on > m ? x.on : m;
       }, "");
-    xs = xs.filter(function (x) {
-      return daysBetween(x.on, last) <= 30;
+    return {
+      last: last,
+      xs: xs.filter(function (x) {
+        return daysBetween(x.on, last) <= 30;
+      })
+    };
+  }
+
+  function foodAmt(n, u) {
+    return u === "g"
+      ? n >= 1000
+        ? fmt(Math.round(n / 10) / 100) + " kg"
+        : Math.round(n) + " g"
+      : fmt(n) + " " + (n === 1 ? u : u === "pouch" ? "pouches" : u + "s");
+  }
+
+  // One line for the closed card, e.g. "33 cans · 1.9 kg dry at home".
+  function homeLine(k) {
+    var by = {};
+    homeFoods(k).xs.forEach(function (x) {
+      by[x.unit] = (by[x.unit] || 0) + x.qty;
     });
+    var parts = ["can", "pouch", "tin", "g"]
+      .filter(function (u) {
+        return by[u];
+      })
+      .map(function (u) {
+        return foodAmt(by[u], u) + (u === "g" ? " dry" : "");
+      });
+    return parts.length ? parts.join(" · ") + " at home" : "";
+  }
+
+  function atHome(k) {
+    var c = S.cats[k],
+      H = homeFoods(k),
+      xs = H.xs,
+      last = H.last;
     if (!xs.length) return "";
-    var amt = function (n, u) {
-        return u === "g"
-          ? n >= 1000
-            ? fmt(Math.round(n / 10) / 100) + " kg"
-            : Math.round(n) + " g"
-          : fmt(n) + " " + (n === 1 ? u : u === "pouch" ? "pouches" : u + "s");
-      },
-      until = function (kind, a) {
+    var until = function (kind, a) {
         var mine = xs.filter(function (x) {
             return x.kind === kind;
           }),
@@ -250,7 +277,7 @@
             '<div class="srow"><div class="u-flex1 u-minw0 u-fw700">' +
             esc(x.t) +
             '</div><b style="flex:none">' +
-            esc(amt(x.qty, x.unit)) +
+            esc(foodAmt(x.qty, x.unit)) +
             "</b></div>"
           );
         })
@@ -264,23 +291,35 @@
     );
   }
 
-  // Bought online: orders filled in from the shop emails (S.bought), newest first.
+  // Orders: filled in from the shop emails (S.bought), newest first. A closed drop-down that says what's on its way.
+  var ORD = { Ordered: ["way", "Ordered"], Sent: ["way", "On the way"], Collected: ["got", "Collected"], Delivered: ["got", "Delivered"] };
+
   function boughtList() {
     var xs = (S.bought || []).slice().sort(function (a, b) {
         return a.d < b.d ? 1 : -1;
       }),
+      isWay = function (x) {
+        return (ORD[x.st] || [])[0] === "way";
+      },
+      way = xs.filter(isWay),
+      got = xs.filter(function (x) {
+        return !isWay(x);
+      }),
       row = function (x) {
-        var due = x.again && x.again <= addDays(today(), 7);
+        var due = x.again && x.again <= addDays(today(), 7),
+          o = ORD[x.st] || ["got", x.st || ""];
         return (
-          '<div class="srow"><div class="u-flex1 u-minw0"><div class="u-fw700">' +
-          esc(x.t) +
-          '</div><div class="small mute">' +
-          esc([x.shop, short(x.d), x.st].filter(Boolean).join(" · ")) +
+          '<div class="ordr"><span class="ordf">' +
+          (x.who === "albert" || x.who === "milly" ? spot(x.who) : spot("albert") + spot("milly")) +
+          '</span><div class="u-flex1 u-minw0"><b>' +
+          esc(x.t).replace(/(\d) (l|g|kg)\b/g, "$1&nbsp;$2") +
+          "</b><small>" +
+          esc([x.shop, short(x.d)].filter(Boolean).join(" · ")) +
+          "</small>" +
+          (x.again ? '<small class="orda' + (due ? " due" : "") + '">🔁 Again by ' + short(x.again) + "</small>" : "") +
           "</div>" +
-          (x.again
-            ? '<div class="small' + (due ? " u-fw700" : " mute") + '">Order again around ' + short(x.again) + "</div>"
-            : "") +
-          '</div><button class="x" data-a="boughtdel" data-v="' +
+          (o[1] ? '<span class="opill ' + o[0] + '">' + esc(o[1]) + "</span>" : "") +
+          '<button class="x" data-a="boughtdel" data-v="' +
           esc(x.id) +
           '" aria-label="Remove ' +
           esc(x.t) +
@@ -288,17 +327,39 @@
         );
       };
     if (!xs.length) return "";
+    return dropCard(
+      "orders",
+      "📦",
+      "Orders",
+      way.length ? way.length + " on the way" : "Nothing on the way",
+      (way.length ? '<h3 class="ordh">On the way</h3>' + way.map(row).join("") : "") +
+        (got.length ? '<h3 class="ordh">Arrived</h3>' + got.slice(0, 4).map(row).join("") : "") +
+        (got.length > 4
+          ? '<details data-open="bought-old"' +
+            isOpen("bought-old", false) +
+            '><summary class="small mute u-mt6">Older orders</summary>' +
+            got.slice(4).map(row).join("") +
+            "</details>"
+          : "")
+    );
+  }
+
+  // A plain drop-down card in the same style as the cards on Info. Starts closed.
+  function dropCard(key, icon, title, sub, body) {
     return (
-      '<div class="card fsec"><h2 class="u-m0">📦 Bought online</h2><div class="small mute">Filled in from your order emails once a day.</div>' +
-      xs.slice(0, 4).map(row).join("") +
-      (xs.length > 4
-        ? '<details data-open="bought-old"' +
-          isOpen("bought-old", false) +
-          '><summary class="small u-mt6">Older orders</summary>' +
-          xs.slice(4).map(row).join("") +
-          "</details>"
-        : "") +
-      "</div>"
+      '<details class="catcard catd icard dcard" data-open="' +
+      key +
+      '"' +
+      isOpen(key, false) +
+      '><summary class="head"><span class="ihic">' +
+      icon +
+      "</span><div><b>" +
+      esc(title) +
+      "</b><span>" +
+      esc(sub) +
+      "</span></div></summary>" +
+      body +
+      "</details>"
     );
   }
 
@@ -325,14 +386,14 @@
         })
         .join("") +
       (shop.length ? "" : '<div class="small mute u-mt6">Nothing to get. Tap Get soon on a food, or type it here.</div>') +
-      '<div class="row u-mt8 u-gap8"><input id="shopin" data-enter="shopadd" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>' +
-      boughtList();
+      '<div class="row u-mt8 u-gap8"><input id="shopin" data-enter="shopadd" placeholder="e.g. litter, Whiskas pouches" class="u-flex1"><button class="b s p" style="flex:none" data-a="shopadd">Add</button></div></div>';
     ["albert", "milly"].forEach(function (k) {
       var c = S.cats[k],
         vf = c.vetFood || [],
         lk = (c.likes || []).length,
         dl = (c.dislikes || []).length,
         sub =
+          homeLine(k) ||
           [
             vf.length
               ? "Vet: " +
@@ -367,7 +428,7 @@
         foodList(k, "dislikes") +
         "</details>";
     });
-    return h;
+    return h + boughtList();
   }
 
   function addMon(ds, n) {
