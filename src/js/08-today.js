@@ -206,7 +206,7 @@
     }
     return (
       '<details class="card wkc" data-open="wkc"' +
-      (force ? "" : isOpen("wkc", true)) +
+      (force ? "" : isOpen("wkc", false)) +
       '><summary><h2 class="u-d-inline">📊 Your week · ' +
       short(addDays(t, -6)) +
       " to " +

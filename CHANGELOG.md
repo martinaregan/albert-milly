@@ -2,6 +2,11 @@
 
 The version number is at the bottom of Settings › Data & sync.
 
+## 29 December 2026 (version 66)
+
+- **At home** on the Food list: how much of each food is left for each cat, about when the dry and wet food run out at their daily amounts, and the date it was counted. Cans on their way are added in.
+- **Everything starts closed**: each cat's food, the month's costs and Your week no longer open by themselves. Tap one to open it.
+
 ## 22 December 2026 (version 65)
 
 - **Bought online** on the Food list: what was ordered, where, when and whether it's arrived, filled in from the order emails by a daily check. Where it can be worked out, it says when to order again. Still no counting.

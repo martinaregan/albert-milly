@@ -1,4 +1,4 @@
-/* 15-stock-and-money: the Food list (vet food, likes, dislikes, Need to buy), the Money tab, repeating costs, insurance claims. */
+/* 15-stock-and-money: the Food list (food at home, vet food, likes, dislikes, Need to buy), the Money tab, repeating costs, insurance claims. */
   function costWiz() {
     var x = ui.cs,
       steps = ["cat", "who", "amount", "done"],
@@ -81,7 +81,7 @@
   }
 
   // Food list: for each cat, what the vet recommends (with a link to buy it), likes and dislikes.
-  // Typed in by hand. Nothing is counted.
+  // Typed in by hand.
   var FL = {
     vetFood: ["🩺", "What the vet recommends", "e.g. Hill's z/d wet, 1 can a day"],
     likes: ["😋", "Likes", "e.g. Whiskas fish in jelly"],
@@ -171,7 +171,100 @@
     );
   }
 
-  // Bought online: orders filled in from the shop emails (S.bought), newest first. No counting.
+  // At home: how much of each food is left (S.stock, kept up to date outside the app) and roughly how long it
+  // lasts at the cat's daily amount. Counts from long before the latest one are left out. Orders on their way
+  // with a food and qty (S.bought) are added to how long it lasts.
+  function atHome(k) {
+    var c = S.cats[k],
+      xs = c.foods
+        .map(function (f) {
+          var s = S.stock[f.id] || {};
+          return { id: f.id, t: f.name, kind: f.kind, qty: +s.qty || 0, on: s.on || "", unit: f.kind === "dry" ? "g" : /can\b/.test(f.name) ? "can" : "pouch" };
+        })
+        .concat(
+          (S.extraStock || [])
+            .filter(function (x) {
+              return x.cat === k && x.kind;
+            })
+            .map(function (x) {
+              return { id: x.id, t: x.name.replace(/^[^:]*: ./, function (y) {
+                return y.slice(-1).toUpperCase();
+              }), kind: x.kind, qty: +x.qty || 0, on: x.on || "", unit: "tin" };
+            })
+        )
+        .filter(function (x) {
+          return x.qty > 0 && x.on;
+        }),
+      last = xs.reduce(function (m, x) {
+        return x.on > m ? x.on : m;
+      }, "");
+    xs = xs.filter(function (x) {
+      return daysBetween(x.on, last) <= 30;
+    });
+    if (!xs.length) return "";
+    var amt = function (n, u) {
+        return u === "g"
+          ? n >= 1000
+            ? fmt(Math.round(n / 10) / 100) + " kg"
+            : Math.round(n) + " g"
+          : fmt(n) + " " + (n === 1 ? u : u === "pouch" ? "pouches" : u + "s");
+      },
+      until = function (kind, a) {
+        var mine = xs.filter(function (x) {
+            return x.kind === kind;
+          }),
+          way = (S.bought || []).filter(function (b) {
+            return (
+              b.food &&
+              b.qty &&
+              (b.st === "Ordered" || b.st === "Sent") &&
+              c.foods.some(function (f) {
+                return f.id === b.food && f.kind === kind;
+              })
+            );
+          }),
+          sum = function (l) {
+            return l.reduce(function (n, x) {
+              return n + +x.qty;
+            }, 0);
+          },
+          n = sum(mine),
+          w = sum(way);
+        if (!(a > 0) || !(n + w)) return "";
+        return (
+          '<div class="small mute">' +
+          (kind === "dry" ? "Dry" : "Wet") +
+          " food lasts until about " +
+          short(addDays(last, Math.floor((n + w) / a))) +
+          (w ? ", with the " + fmt(w) + " on the way" : "") +
+          "</div>"
+        );
+      };
+    return (
+      '<div class="fsec" data-home="' +
+      k +
+      '"><h3>🏠 At home</h3>' +
+      xs
+        .map(function (x) {
+          return (
+            '<div class="srow"><div class="u-flex1 u-minw0 u-fw700">' +
+            esc(x.t) +
+            '</div><b style="flex:none">' +
+            esc(amt(x.qty, x.unit)) +
+            "</b></div>"
+          );
+        })
+        .join("") +
+      '<div class="u-mt8">' +
+      until("dry", +c.dryAllowance) +
+      until("wet", +c.wetAllowance) +
+      '<div class="small mute">Counted ' +
+      short(last) +
+      "</div></div></div>"
+    );
+  }
+
+  // Bought online: orders filled in from the shop emails (S.bought), newest first.
   function boughtList() {
     var xs = (S.bought || []).slice().sort(function (a, b) {
         return a.d < b.d ? 1 : -1;
@@ -258,7 +351,7 @@
         '<details class="catcard catd" data-open="fl-' +
         k +
         '"' +
-        isOpen("fl-" + k, true) +
+        isOpen("fl-" + k, false) +
         '><summary class="head" style="--g:var(--g-' +
         k +
         ')">' +
@@ -268,6 +361,7 @@
         "'s food</b><span>" +
         esc(sub) +
         "</span></div></summary>" +
+        atHome(k) +
         foodList(k, "vetFood") +
         foodList(k, "likes") +
         foodList(k, "dislikes") +
@@ -577,7 +671,7 @@
     }
     h +=
       '<details class="card list mlist rcpt" data-open="rcpt"' +
-      isOpen("rcpt", true) +
+      isOpen("rcpt", false) +
       "><summary><span><b>🧾 " +
       mon +
       '</b><span class="mute small"> · ' +
